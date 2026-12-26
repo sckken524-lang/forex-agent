@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专业交易决策台 Pro4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#fff;font-family:Arial}
+header,.box{margin:12px}h1{font-size:24px;margin:6px 0}.sub{color:#94a3b8;font-size:13px}
+.box{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:14px;overflow:hidden}
+.title{font-weight:bold;margin-bottom:10px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:0 12px}
+button{border:1px solid #334155;background:#1e293b;color:#fff;padding:10px 14px;border-radius:20px;white-space:nowrap}
+button.on{background:#2563eb;font-weight:bold}
+#chart{height:500px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tfbox{background:#0f172a;border-radius:12px;overflow:hidden}
+.tflabel{text-align:center;font-weight:bold;font-size:17px;padding:10px 0 2px;color:#facc15}
+.tflabel span{color:#94a3b8;font-size:13px;font-weight:normal}
+.tf{height:250px}.mini{height:260px}
+.wide{grid-column:1/3}
+input{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #334155;background:#020617;color:#fff}
+.calc{width:100%;background:#2563eb;border:0;border-radius:10px;padding:13px;font-weight:bold;color:#fff}
+#result,#alertOut{line-height:1.7;margin-top:10px}
+.good{color:#22c55e}.bad{color:#ef4444}.warn{color:#f59e0b}
+label{display:block;padding:8px 0;color:#cbd5e1}a{color:#60a5fa;text-decoration:none}
+iframe{width:100%;height:520px;border:0;background:#fff;border-radius:10px}
+</style></head><body>
+<header><h1>🧠 专业交易决策台 Pro4</h1>
+<div class="sub"><a href="live.html">实盘</a> ｜ <a href="pro3.html">Pro3</a> ｜ <a href="index.html">首页</a></div>
+<div id="session"></div></header>
+<div id="tape"></div>
+<div class="tabs" id="tabs"></div>
+<div class="box"><div class="title" id="ct">🥇 黄金 XAUUSD</div><div id="chart"></div></div>
+
+<div class="box"><div class="title">多周期共振（7个周期）</div>
+<div class="grid" id="tfgrid"></div>
+<p class="sub">看法：M1-M15 看入场时机，M30-H1 看短线方向，H4-D1 看大趋势。大周期方向优先，小周期只用来找位置。</p></div>
+
+<div class="box"><div class="title">美元指数与美债10年期</div>
+<div class="grid"><div class="mini" id="dxy"></div><div class="mini" id="us10y"></div></div>
+<p class="sub">美元 + 美债收益率同涨 = 黄金承压；同跌 = 黄金受益。</p></div>
+
+<div class="box"><div class="title">🔴 中文财经日历</div>
+<iframe src="https://sslecal2.investing.com?columns=exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous&features=datepicker,timezone&countries=25,32,6,37,72,22,17,39,14,10,35,43,56,36,110,11,26,12,4,5&calType=week&timeZone=28&lang=6"></iframe>
+<p class="warn">只看红色三颗星数据，公布前30分钟禁止开新仓。时间已按马来西亚时区。</p></div>
+
+<div class="box"><div class="title">🧮 仓位 + 盈亏比计算器</div>
+<input id="balance" type="number" placeholder="账户资金 USD，如 1000">
+<input id="riskPct" type="number" step="0.1" placeholder="单笔风险 %，如 1">
+<input id="entry" type="number" step="any" placeholder="入场价，如 3637">
+<input id="sl" type="number" step="any" placeholder="止损价，如 3620">
+<input id="tp" type="number" step="any" placeholder="止盈价，如 3665">
+<button class="calc" onclick="calc()">计算</button><div id="result"></div>
+<p class="sub">黄金1手每波动1美元约盈亏100美元。</p></div>
+
+<div class="box"><div class="title">🔔 黄金价格提醒</div>
+<input id="alertPrice" type="number" step="any" placeholder="提醒价，如 3650">
+<button class="calc" onclick="setAlert()">开启监控</button><div id="alertOut"></div></div>
+
+<div class="box"><div class="title">✅ 开仓前检查清单</div>
+<label><input type="checkbox" class="chk" style="width:auto"> H4 / D1 大周期方向明确</label>
+<label><input type="checkbox" class="chk" style="width:auto"> M15 / M30 入场方向与大周期一致</label>
+<label><input type="checkbox" class="chk" style="width:auto"> 在关键支撑/阻力附近，不是中间追单</label>
+<label><input type="checkbox" class="chk" style="width:auto"> R:R ≥ 1.5，仓位已算好</label>
+<label><input type="checkbox" class="chk" style="width:auto"> 30分钟内没有红色数据</label>
+<div id="checkOut" class="warn">五项全勾，才允许考虑开仓。</div></div>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+const S=[["🥇 黄金","OANDA:XAUUSD"],["💵 EURUSD","OANDA:EURUSD"],["💷 GBPUSD","OANDA:GBPUSD"],
+["💴 USDJPY","OANDA:USDJPY"],["🇦🇺 AUDUSD","OANDA:AUDUSD"],["₿ BTC","BINANCE:BTCUSDT"],
+["🛢 原油","TVC:USOIL"],["🇺🇸 纳指","NASDAQ:NDX"],["🇲🇾 KLCI","FTSEMYX:FBMKLCI"]];
+const TF=[["M1","1分钟","1m"],["M5","5分钟","5m"],["M15","15分钟","15m"],
+["M30","30分钟","30m"],["H1","1小时","1h"],["H4","4小时","4h"],["D1","日线","1D"]];
+let cur=S[0];
+tabs.innerHTML=S.map((s,i)=>`<button class="${i?'':'on'}" data-i="${i}">${s[0]}</button>`).join("");
+tfgrid.innerHTML=TF.map((t,i)=>
+`<div class="tfbox ${i==6?'wide':''}"><div class="tflabel">${t[0]} <span>${t[1]}</span></div><div class="tf" id="tf${i}"></div></div>`).join("");
+tabs.onclick=e=>{if(e.target.dataset.i==undefined)return;cur=S[e.target.dataset.i];
+document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b==e.target));load()};
+function widget(id,src,cfg){let el=document.getElementById(id);el.innerHTML="";
+let d=document.createElement("div");d.className="tradingview-widget-container";d.style.height="100%";
+d.innerHTML='<div class="tradingview-widget-container__widget" style="height:100%"></div>';
+let s=document.createElement("script");s.src=src;s.async=true;s.innerHTML=JSON.stringify(cfg);
+d.appendChild(s);el.appendChild(d)}
+function load(){ct.textContent=cur[0]+"  "+cur[1];
+new TradingView.widget({autosize:true,symbol:cur[1],interval:"15",timezone:"Asia/Kuala_Lumpur",
+theme:"dark",style:"1",locale:"zh_CN",allow_symbol_change:true,container_id:"chart",
+studies:["STD;RSI","STD;MACD","STD;EMA"]});
+TF.forEach((t,i)=>widget("tf"+i,
+"https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js",
+{interval:t[2],width:"100%",height:"100%",symbol:cur[1],showIntervalTabs:false,
+displayMode:"single",locale:"zh_CN",colorTheme:"dark",isTransparent:true}));}
+widget("tape","https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js",
+{symbols:S.map(s=>({proName:s[1],title:s[0]})),showSymbolLogo:true,colorTheme:"dark",
+isTransparent:true,displayMode:"adaptive",locale:"zh_CN"});
+widget("dxy","https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js",
+{symbol:"CAPITALCOM:DXY",width:"100%",height:"100%",locale:"zh_CN",dateRange:"1D",colorTheme:"dark",isTransparent:true});
+new TradingView.widget({autosize:true,symbol:"OANDA:USB10YUSD",interval:"60",
+timezone:"Asia/Kuala_Lumpur",theme:"dark",style:"2",locale:"zh_CN",
+hide_top_toolbar:true,container_id:"us10y"});
+function sess(){let h=new Date().getHours();
+let s=h>=20||h<1?"🔥 纽约时段：波动最大":h>=15?"🇬🇧 伦敦时段：趋势容易出来":
+h>=8?"🌏 亚洲时段：黄金易假突破，减小仓位":"😴 市场清淡：点差大，少做";
+document.getElementById("session").innerHTML=
+`<p>马来西亚时间 ${new Date().toLocaleTimeString()}<br><b>${s}</b></p>`}
+sess();setInterval(sess,30000);
+function calc(){let b=+balance.value,r=+riskPct.value,e=+entry.value,s=+sl.value,t=+tp.value;
+if(!b||!r||!e||!s||!t)return result.innerHTML='<span class="bad">请填完五项</span>';
+let riskMoney=b*r/100,dist=Math.abs(e-s),rr=Math.abs(t-e)/dist,lot=riskMoney/(dist*100);
+result.innerHTML=`单笔最多亏：<b>$${riskMoney.toFixed(2)}</b><br>止损距离：${dist.toFixed(2)}<br>`+
+`黄金参考手数：<b>${lot.toFixed(3)} 手</b><br>R:R = <b>${rr.toFixed(2)}</b><br>`+
+(rr>=1.5?'<span class="good">✅ R:R 达标，进入检查清单</span>':'<span class="bad">❌ R:R 低于1.5，放弃交易</span>')}
+let timer;
+async function setAlert(){let target=+alertPrice.value;if(!target)return;
+clearInterval(timer);alertOut.textContent="监控中，页面保持打开…";
+timer=setInterval(async()=>{try{let d=await(await fetch("https://api.gold-api.com/price/XAU")).json();
+alertOut.innerHTML=`当前黄金约 $${d.price}，目标 $${target}`;
+if(Math.abs(d.price-target)<=1){alertOut.innerHTML='<b class="warn">🔔 黄金已到提醒价！</b>';
+navigator.vibrate&&navigator.vibrate([300,100,300]);clearInterval(timer)}}catch(e){
+alertOut.textContent="价格接口暂时连不上，请看上方图表"}},10000)}
+document.querySelectorAll(".chk").forEach(c=>c.onchange=()=>{
+let n=document.querySelectorAll(".chk:checked").length;
+checkOut.innerHTML=n==5?'<span class="good">✅ 五项全过，可以按计划执行</span>':
+`<span class="warn">已完成 ${n}/5，还不能开仓</span>`});
+load();
+</script></body></html>
