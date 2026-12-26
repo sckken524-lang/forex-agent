@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>外汇 AI 代理人</title>
+<style>
+body{font-family:system-ui;background:#0f172a;color:#e2e8f0;margin:0;padding:16px}
+.card{background:#1e293b;border-radius:16px;padding:16px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.price{font-size:20px;font-weight:700}
+input,textarea,button{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#020617;color:#fff;box-sizing:border-box;margin:6px 0}
+button{background:#2563eb;border:0;font-weight:700}
+#out{white-space:pre-wrap;line-height:1.6}
+.small{color:#94a3b8;font-size:13px}
+</style>
+</head>
+<body>
+<h2>📈 外汇 AI 代理人</h2>
+<p class="small">EUR/USD · USD/JPY · XAU/USD · NAS100 | R:R &lt; 1.5 直接放弃</p>
+
+<div class="card">
+<div class="grid" id="market"></div>
+<button onclick="loadMarket()">🔄 刷新行情</button>
+<p class="small">行情为公开接口演示数据，下单前请以 TradingView 为准</p>
+</div>
+
+<div class="card">
+<h3>🧮 盈亏比检查</h3>
+<input id="entry" type="number" step="any" placeholder="入场价 如 3635">
+<input id="sl" type="number" step="any" placeholder="止损价 如 3610">
+<input id="tp" type="number" step="any" placeholder="止盈价 如 3680">
+<button onclick="calcRR()">计算 R:R</button>
+<div id="rr"></div>
+</div>
+
+<div class="card">
+<h3>🤖 AI 冷静复核</h3>
+<input id="key" placeholder="粘贴 Gemini API Key">
+<textarea id="q" rows="4" placeholder="例如：XAUUSD H1 在3635放量滞涨，我想做空，止损3655，看3590"></textarea>
+<button onclick="askAI()">让代理人分析</button>
+<div id="out"></div>
+</div>
+
+<script>
+const symbols=[["XAU/USD",3635.8],["EUR/USD",1.085],["USD/JPY",156.2],["NAS100",25187]];
+function loadMarket(){
+ document.getElementById('market').innerHTML=symbols.map(s=>
+ `<div class="card"><div>${s[0]}</div><div class="price">${s[1]}</div></div>`).join('');
+}
+loadMarket();
+document.getElementById('key').value=localStorage.getItem('gemini_key')||'';
+
+function calcRR(){
+ let e=+entry.value,s=+sl.value,t=+tp.value;
+ if(!e||!s||!t)return rr.innerText='请填完三项';
+ let risk=Math.abs(e-s),reward=Math.abs(t-e),r=reward/risk;
+ rr.innerHTML=`风险 ${risk} / 收益 ${reward} / <b>R:R = ${r.toFixed(2)}</b><br>`+
+ (r>=1.5?'✅ 达到 1.5，可以进入下一步复核':'❌ 低于 1.5，放弃交易');
+ return r;
+}
+
+async function askAI(){
+ let k=key.value.trim(); localStorage.setItem('gemini_key',k);
+ if(!k)return out.innerText='先填 API Key';
+ out.innerText='分析中...';
+ let prompt=`你是一名专业外汇代理人，冷静客观重风控。关注EUR/USD,USD/JPY,XAU/USD,NAS100。
+必须按结构回复：1【核心判断】偏多/偏空/震荡观望 2【量价与结构】周期均线支撑阻力假突破 3【盈亏比检查】计算R:R，低于1.5提示放弃交易 4【风控与反向提醒】1-2个失效因素。
+用户输入：${q.value}`;
+ try{
+  let res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${k}`,{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.3}})
+  });
+  let d=await res.json();
+  out.innerText=d.candidates?.[0]?.content?.parts?.[0]?.text||JSON.stringify(d);
+ }catch(e){out.innerText='出错：'+e}
+}
+</script>
+</body>
+</html>
