@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专业实盘监控</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#fff;font-family:Arial}
+header{padding:16px}h1{margin:0;font-size:24px}.sub{color:#94a3b8;font-size:13px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:0 14px 12px}
+button{border:1px solid #334155;background:#1e293b;color:#fff;padding:10px 14px;border-radius:20px;white-space:nowrap}
+button.on{background:#2563eb;font-weight:bold}
+.box{margin:0 12px 16px;background:#111827;border-radius:16px;overflow:hidden}
+.title{padding:13px 15px;font-weight:bold}
+#chart{height:520px}.widget{height:460px}
+a{color:#60a5fa;text-decoration:none}
+</style></head><body>
+<header><h1>📈 专业实盘监控</h1>
+<div class="sub">TradingView 实时走势｜<a href="index.html">返回首页</a></div></header>
+<div id="tape"></div>
+<div class="tabs" id="tabs"></div>
+<div class="box"><div class="title" id="ct">XAUUSD 黄金</div><div id="chart"></div></div>
+<div class="box"><div class="title">技术指标信号</div><div class="widget" id="tech"></div></div>
+<div class="box"><div class="title">外汇强弱 / 交叉汇率</div><div class="widget" id="fx"></div></div>
+<div class="box"><div class="title">全球市场热力图</div><div class="widget" id="heat"></div></div>
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+const S=[
+["🥇 黄金","OANDA:XAUUSD"],["🥈 白银","OANDA:XAGUSD"],["💵 EURUSD","OANDA:EURUSD"],
+["💷 GBPUSD","OANDA:GBPUSD"],["💴 USDJPY","OANDA:USDJPY"],["🇦🇺 AUDUSD","OANDA:AUDUSD"],
+["🇨🇭 USDCHF","OANDA:USDCHF"],["🇨🇦 USDCAD","OANDA:USDCAD"],["₿ BTC","BINANCE:BTCUSDT"],
+["Ξ ETH","BINANCE:ETHUSDT"],["🛢 原油","TVC:USOIL"],["🇺🇸 纳指","NASDAQ:NDX"],
+["🇺🇸 标普","SP:SPX"],["🇲🇾 KLCI","FTSEMYX:FBMKLCI"]];
+let cur=S[0];
+tabs.innerHTML=S.map((s,i)=>`<button class="${i==0?'on':''}" data-i="${i}">${s[0]}</button>`).join("");
+tabs.onclick=e=>{if(e.target.dataset.i==undefined)return;cur=S[e.target.dataset.i];
+document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b==e.target));load()};
+function widget(id,src,cfg){document.getElementById(id).innerHTML="";
+let d=document.createElement("div");d.className="tradingview-widget-container";d.style.height="100%";
+d.innerHTML='<div class="tradingview-widget-container__widget" style="height:100%"></div>';
+let s=document.createElement("script");s.src=src;s.async=true;s.innerHTML=JSON.stringify(cfg);
+d.appendChild(s);document.getElementById(id).appendChild(d)}
+function load(){
+ct.textContent=cur[0]+"  "+cur[1];
+new TradingView.widget({autosize:true,symbol:cur[1],interval:"15",timezone:"Asia/Kuala_Lumpur",
+theme:"dark",style:"1",locale:"zh_CN",allow_symbol_change:true,container_id:"chart",
+studies:["STD;RSI","STD;MACD","STD;EMA"]});
+widget("tech","https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js",
+{interval:"15m",width:"100%",height:"100%",symbol:cur[1],showIntervalTabs:true,
+displayMode:"single",locale:"zh_CN",colorTheme:"dark",isTransparent:true});
+}
+widget("tape","https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js",
+{symbols:S.map(s=>({proName:s[1],title:s[0]})),showSymbolLogo:true,colorTheme:"dark",
+isTransparent:true,displayMode:"adaptive",locale:"zh_CN"});
+widget("fx","https://s3.tradingview.com/external-embedding/embed-widget-forex-cross-rates.js",
+{width:"100%",height:"100%",currencies:["USD","EUR","GBP","JPY","AUD","CHF","CAD","MYR"],
+isTransparent:true,colorTheme:"dark",locale:"zh_CN"});
+widget("heat","https://s3.tradingview.com/external-embedding/embed-widget-forex-heat-map.js",
+{width:"100%",height:"100%",currencies:["USD","EUR","GBP","JPY","AUD","CHF","CAD","MYR"],
+isTransparent:true,colorTheme:"dark",locale:"zh_CN"});
+load();
+</script></body></html>
