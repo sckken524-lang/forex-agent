@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专业交易决策台 Pro2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#fff;font-family:Arial}
+header,.box{margin:12px}h1{font-size:24px;margin:6px 0}.sub{color:#94a3b8;font-size:13px}
+.box{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:14px;overflow:hidden}
+.title{font-weight:bold;margin-bottom:10px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:0 12px}
+button{border:1px solid #334155;background:#1e293b;color:#fff;padding:10px 14px;border-radius:20px;white-space:nowrap}
+button.on{background:#2563eb;font-weight:bold}
+#chart{height:500px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tf{height:280px;background:#0f172a;border-radius:12px;overflow:hidden}.mini{height:220px}
+input{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #334155;background:#020617;color:#fff}
+.calc{width:100%;background:#2563eb;border:0;border-radius:10px;padding:13px;font-weight:bold;color:#fff}
+#result,#alertOut{line-height:1.7;margin-top:10px}
+.good{color:#22c55e}.bad{color:#ef4444}.warn{color:#f59e0b}
+label{display:block;padding:8px 0;color:#cbd5e1}a{color:#60a5fa;text-decoration:none}
+.ev{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #1f2937;align-items:flex-start}
+.time{min-width:92px;color:#93c5fd;font-size:13px;line-height:1.5}
+.cur{font-weight:bold}.name{line-height:1.5}.vals{color:#94a3b8;font-size:13px}
+.tag{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+.high{background:#7f1d1d;color:#fecaca}.med{background:#713f12;color:#fde68a}.low{background:#1e3a5f;color:#bfdbfe}
+.day{font-weight:bold;color:#facc15;padding:14px 0 4px}
+</style></head><body>
+<header><h1>🧠 专业交易决策台 Pro2</h1>
+<div class="sub"><a href="live.html">实盘监控</a> ｜ <a href="pro.html">Pro1</a> ｜ <a href="index.html">首页</a></div>
+<div id="session"></div></header>
+<div id="tape"></div>
+<div class="tabs" id="tabs"></div>
+<div class="box"><div class="title" id="ct">🥇 黄金 XAUUSD</div><div id="chart"></div></div>
+<div class="box"><div class="title">多周期共振 M15 / H1 / H4 / D1</div>
+<div class="grid"><div class="tf" id="t15"></div><div class="tf" id="t60"></div>
+<div class="tf" id="t240"></div><div class="tf" id="tD"></div></div>
+<p class="sub">四个周期方向一致才顺势；互相打架 = 震荡观望。</p></div>
+<div class="box"><div class="title">美元指数与美债10年期</div>
+<div class="grid"><div class="mini" id="dxy"></div><div class="mini" id="us10y"></div></div></div>
+<div class="box"><div class="title">🔴 中文财经日历（本周）</div>
+<div id="cal">加载中…</div>
+<p class="warn">红色高影响数据公布前30分钟：禁止开新仓。</p></div>
+<div class="box"><div class="title">🧮 仓位 + 盈亏比计算器</div>
+<input id="balance" type="number" placeholder="账户资金 USD，如 1000">
+<input id="riskPct" type="number" step="0.1" placeholder="单笔风险 %，如 1">
+<input id="entry" type="number" step="any" placeholder="入场价，如 3637">
+<input id="sl" type="number" step="any" placeholder="止损价，如 3620">
+<input id="tp" type="number" step="any" placeholder="止盈价，如 3665">
+<button class="calc" onclick="calc()">计算</button><div id="result"></div>
+<p class="sub">黄金1手每波动1美元约盈亏100美元。</p></div>
+<div class="box"><div class="title">🔔 黄金价格提醒</div>
+<input id="alertPrice" type="number" step="any" placeholder="提醒价，如 3650">
+<button class="calc" onclick="setAlert()">开启监控</button><div id="alertOut"></div></div>
+<div class="box"><div class="title">✅ 开仓前检查清单</div>
+<label><input type="checkbox" class="chk" style="width:auto"> 多周期方向一致</label>
+<label><input type="checkbox" class="chk" style="width:auto"> 在关键支撑/阻力附近，不是中间追单</label>
+<label><input type="checkbox" class="chk" style="width:auto"> R:R ≥ 1.5，仓位已算好</label>
+<label><input type="checkbox" class="chk" style="width:auto"> 30分钟内没有红色数据</label>
+<div id="checkOut" class="warn">四项全勾，才允许考虑开仓。</div></div>
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+const S=[["🥇 黄金","OANDA:XAUUSD"],["💵 EURUSD","OANDA:EURUSD"],["💷 GBPUSD","OANDA:GBPUSD"],
+["💴 USDJPY","OANDA:USDJPY"],["🇦🇺 AUDUSD","OANDA:AUDUSD"],["₿ BTC","BINANCE:BTCUSDT"],
+["🛢 原油","TVC:USOIL"],["🇺🇸 纳指","NASDAQ:NDX"],["🇲🇾 KLCI","FTSEMYX:FBMKLCI"]];
+let cur=S[0];
+tabs.innerHTML=S.map((s,i)=>`<button class="${i?'':'on'}" data-i="${i}">${s[0]}</button>`).join("");
+tabs.onclick=e=>{if(e.target.dataset.i==undefined)return;cur=S[e.target.dataset.i];
+document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b==e.target));load()};
+function widget(id,src,cfg){let el=document.getElementById(id);el.innerHTML="";
+let d=document.createElement("div");d.className="tradingview-widget-container";d.style.height="100%";
+d.innerHTML='<div class="tradingview-widget-container__widget" style="height:100%"></div>';
+let s=document.createElement("script");s.src=src;s.async=true;s.innerHTML=JSON.stringify(cfg);
+d.appendChild(s);el.appendChild(d)}
+function tech(id,interval){widget(id,"https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js",
+{interval,width:"100%",height:"100%",symbol:cur[1],showIntervalTabs:false,displayMode:"single",
+locale:"zh_CN",colorTheme:"dark",isTransparent:true})}
+function load(){ct.textContent=cur[0]+"  "+cur[1];
+new TradingView.widget({autosize:true,symbol:cur[1],interval:"15",timezone:"Asia/Kuala_Lumpur",
+theme:"dark",style:"1",locale:"zh_CN",allow_symbol_change:true,container_id:"chart",
+studies:["STD;RSI","STD;MACD","STD;EMA"]});
+tech("t15","15m");tech("t60","1h");tech("t240","4h");tech("tD","1D");}
+widget("tape","https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js",
+{symbols:S.map(s=>({proName:s[1],title:s[0]})),showSymbolLogo:true,colorTheme:"dark",
+isTransparent:true,displayMode:"adaptive",locale:"zh_CN"});
+widget("dxy","https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js",
+{symbol:"CAPITALCOM:DXY",width:"100%",height:"100%",locale:"zh_CN",dateRange:"1D",colorTheme:"dark",isTransparent:true});
+widget("us10y","https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js",
+{symbol:"OANDA:USB10YUSD",width:"100%",height:"100%",locale:"zh_CN",dateRange:"1D",colorTheme:"dark",isTransparent:true});
+function sess(){let h=new Date().getHours();
+let s=h>=20||h<1?"🔥 纽约时段：波动最大":h>=15?"🇬🇧 伦敦时段：趋势容易出来":
+h>=8?"🌏 亚洲时段：黄金易假突破，减小仓位":"😴 市场清淡：点差大，少做";
+document.getElementById("session").innerHTML=
+`<p>马来西亚时间 ${new Date().toLocaleTimeString()}<br><b>${s}</b></p>`}
+sess();setInterval(sess,30000);
+/* ===== 中文财经日历 ===== */
+const DIC=[
+["Core CPI","核心消费者物价指数"],["CPI","消费者物价指数(CPI)"],
+["Core PPI","核心生产者物价指数"],["PPI","生产者物价指数(PPI)"],
+["Core PCE Price Index","核心PCE物价指数"],["PCE Price Index","PCE物价指数"],
+["Non-Farm Employment Change","非农就业人数变化"],["Unemployment Claims","初请失业金人数"],
+["Unemployment Rate","失业率"],["Average Hourly Earnings","平均时薪"],
+["Federal Funds Rate","美联储利率决议"],["FOMC Statement","FOMC声明"],
+["FOMC Press Conference","美联储新闻发布会"],["FOMC Meeting Minutes","FOMC会议纪要"],
+["Fed Chair","美联储主席"],["Speaks","讲话"],["Main Refinancing Rate","欧洲央行利率决议"],
+["Monetary Policy Statement","货币政策声明"],["ECB Press Conference","欧洲央行新闻发布会"],
+["Official Bank Rate","英国央行利率决议"],["MPC Official Bank Rate Votes","英国央行投票"],
+["BOJ Policy Rate","日本央行利率决议"],["Cash Rate","澳洲联储利率决议"],
+["Overnight Rate","加拿大央行利率决议"],["SNB Policy Rate","瑞士央行利率决议"],
+["Advance GDP","GDP初值"],["Prelim GDP","GDP修正值"],["Final GDP","GDP终值"],["GDP","国内生产总值(GDP)"],
+["Retail Sales","零售销售"],["Core Retail Sales","核心零售销售"],
+["ISM Manufacturing PMI","ISM制造业PMI"],["ISM Services PMI","ISM服务业PMI"],
+["Manufacturing PMI","制造业PMI"],["Services PMI","服务业PMI"],["Flash Manufacturing PMI","制造业PMI初值"],
+["Flash Services PMI","服务业PMI初值"],["Consumer Confidence","消费者信心指数"],
+["Prelim UoM Consumer Sentiment","密歇根消费者信心初值"],["Revised UoM Consumer Sentiment","密歇根消费者信心终值"],
+["JOLTS Job Openings","职位空缺数(JOLTS)"],["ADP Non-Farm Employment Change","ADP就业人数"],
+["Crude Oil Inventories","原油库存"],["Natural Gas Storage","天然气库存"],
+["Trade Balance","贸易帐"],["Current Account","经常帐"],["Building Permits","建筑许可"],
+["Housing Starts","新屋开工"],["New Home Sales","新屋销售"],["Existing Home Sales","成屋销售"],
+["Durable Goods Orders","耐用品订单"],["Core Durable Goods Orders","核心耐用品订单"],
+["Industrial Production","工业产出"],["Factory Orders","工厂订单"],
+["Employment Change","就业人数变化"],["Claimant Count Change","失业金申请人数变化"],
+["Average Earnings Index","平均薪资指数"],["Inflation Report","通胀报告"],
+["Monetary Policy Report","货币政策报告"],["Bank Holiday","银行假日"],["Daylight Saving Time Shift","夏令时调整"],
+["m/m","月率"],["q/q","季率"],["y/y","年率"],["Prelim","初值"],["Final","终值"],["Revised","修正值"]];
+function tr(t){let s=t;DIC.forEach(d=>{s=s.split(d[0]).join(d[1])});return s}
+const CUR={USD:"🇺🇸 美元",EUR:"🇪🇺 欧元",GBP:"🇬🇧 英镑",JPY:"🇯🇵 日元",AUD:"🇦🇺 澳元",
+CAD:"🇨🇦 加元",CHF:"🇨🇭 瑞郎",NZD:"🇳🇿 纽元",CNY:"🇨🇳 人民币",MYR:"🇲🇾 令吉"};
+async function loadCal(){
+try{
+let data=await(await fetch("https://nfs.faireconomy.media/ff_calendar_thisweek.json")).json();
+let now=new Date(),html="",lastDay="";
+data=data.filter(e=>["USD","EUR","GBP","JPY","AUD","MYR","CNY"].includes(e.country)
+&&["High","Medium"].includes(e.impact));
+data.sort((a,b)=>new Date(a.date)-new Date(b.date));
+data.forEach(e=>{let d=new Date(e.date);
+let day=d.toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"});
+if(day!=lastDay){html+=`<div class="day">${day}</div>`;lastDay=day}
+let past=d<now,tag=e.impact=="High"?'<span class="tag high">高影响</span>':'<span class="tag med">中影响</span>';
+html+=`<div class="ev" style="opacity:${past?.45:1}">
+<div class="time">${d.toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"})}<br>${past?"已公布":"未公布"}</div>
+<div style="flex:1"><span class="cur">${CUR[e.country]||e.country}</span> ${tag}
+<div class="name">${tr(e.title)}</div>
+<div class="vals">公布值 ${e.actual||"-"} ｜ 预期 ${e.forecast||"-"} ｜ 前值 ${e.previous||"-"}</div></div></div>`});
+cal.innerHTML=html||"本周暂无重要数据";
+}catch(err){cal.innerHTML='日历暂时加载失败，稍后刷新页面再试。'}}
+loadCal();setInterval(loadCal,600000);
+function calc(){let b=+balance.value,r=+riskPct.value,e=+entry.value,s=+sl.value,t=+tp.value;
+if(!b||!r||!e||!s||!t)return result.innerHTML='<span class="bad">请填完五项</span>';
+let riskMoney=b*r/100,dist=Math.abs(e-s),rr=Math.abs(t-e)/dist,lot=riskMoney/(dist*100);
+result.innerHTML=`单笔最多亏：<b>$${riskMoney.toFixed(2)}</b><br>止损距离：${dist.toFixed(2)}<br>`+
+`黄金参考手数：<b>${lot.toFixed(3)} 手</b><br>R:R = <b>${rr.toFixed(2)}</b><br>`+
+(rr>=1.5?'<span class="good">✅ R:R 达标，进入检查清单</span>':'<span class="bad">❌ R:R 低于1.5，放弃交易</span>')}
+let timer;
+async function setAlert(){let target=+alertPrice.value;if(!target)return;
+clearInterval(timer);alertOut.textContent="监控中，页面保持打开…";
+timer=setInterval(async()=>{try{let d=await(await fetch("https://api.gold-api.com/price/XAU")).json();
+alertOut.innerHTML=`当前黄金约 $${d.price}，目标 $${target}`;
+if(Math.abs(d.price-target)<=1){alertOut.innerHTML='<b class="warn">🔔 黄金已到提醒价！</b>';
+navigator.vibrate&&navigator.vibrate([300,100,300]);clearInterval(timer)}}catch(e){
+alertOut.textContent="价格接口暂时连不上，请看上方图表"}},10000)}
+document.querySelectorAll(".chk").forEach(c=>c.onchange=()=>{
+let n=document.querySelectorAll(".chk:checked").length;
+checkOut.innerHTML=n==4?'<span class="good">✅ 四项全过，可以按计划执行</span>':
+`<span class="warn">已完成 ${n}/4，还不能开仓</span>`});
+load();
+</script></body></html>
