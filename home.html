@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的交易台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#fff;font-family:Arial;padding:16px}
+h1{font-size:26px;margin:8px 0 4px}.sub{color:#94a3b8;font-size:14px;margin-bottom:18px}
+a.card{display:block;background:#111827;border:1px solid #1f2937;border-radius:18px;
+padding:20px;margin-bottom:14px;color:#fff;text-decoration:none}
+a.card:active{background:#1e293b}
+.t{font-size:20px;font-weight:bold}.d{color:#94a3b8;font-size:14px;margin-top:6px;line-height:1.6}
+.main{border-color:#2563eb!important;background:#172554!important}
+.tag{display:inline-block;background:#2563eb;border-radius:10px;padding:2px 10px;font-size:12px;margin-left:8px}
+#session{background:#111827;border-radius:14px;padding:14px;margin-bottom:18px;line-height:1.7}
+</style></head><body>
+<h1>📈 我的交易台</h1>
+<div class="sub">黄金 · 外汇 · 美股 · 马股 · BTC</div>
+<div id="session"></div>
+<div id="tape"></div>
+
+<a class="card main" href="pro5.html">
+<div class="t">🧠 专业决策台 Pro5 <span class="tag">主力</span></div>
+<div class="d">7周期共振 M1-D1 · 中文财经日历 · 美元/美债 · 仓位计算 · 开仓清单</div></a>
+
+<a class="card" href="live.html">
+<div class="t">📊 实盘监控</div>
+<div class="d">黄金外汇实时K线 · 技术信号 · 外汇热力图</div></a>
+
+<a class="card" href="market-screener.html">
+<div class="t">🔍 市场筛选器</div>
+<div class="d">马股 / 美股 / Crypto 快速扫描</div></a>
+
+<a class="card" href="index.html">
+<div class="t">🤖 外汇 AI 代理人</div>
+<div class="d">交易想法复核 · R:R 检查 · 冷静分析</div></a>
+
+<div class="sub" style="margin-top:20px">旧版本存档：
+<a href="pro.html" style="color:#60a5fa">Pro1</a> ·
+<a href="pro2.html" style="color:#60a5fa">Pro2</a> ·
+<a href="pro3.html" style="color:#60a5fa">Pro3</a> ·
+<a href="pro4.html" style="color:#60a5fa">Pro4</a></div>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+function sess(){let h=new Date().getHours();
+let s=h>=20||h<1?"🔥 纽约时段：波动最大":h>=15?"🇬🇧 伦敦时段：趋势容易出来":
+h>=8?"🌏 亚洲时段：黄金易假突破，减小仓位":"😴 市场清淡：点差大，少做";
+let wk=[0,6].includes(new Date().getDay())?"<br>⚠️ 周末休市，黄金外汇价格不动，BTC除外":"";
+document.getElementById("session").innerHTML=
+`马来西亚时间 ${new Date().toLocaleString()}<br><b>${s}</b>${wk}`}
+sess();setInterval(sess,30000);
+let el=document.getElementById("tape");
+let d=document.createElement("div");d.className="tradingview-widget-container";
+d.innerHTML='<div class="tradingview-widget-container__widget"></div>';
+let sc=document.createElement("script");
+sc.src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js";
+sc.async=true;
+sc.innerHTML=JSON.stringify({symbols:[
+{proName:"OANDA:XAUUSD",title:"🥇 黄金"},{proName:"OANDA:EURUSD",title:"EURUSD"},
+{proName:"OANDA:USDJPY",title:"USDJPY"},{proName:"BINANCE:BTCUSDT",title:"BTC"},
+{proName:"NASDAQ:NDX",title:"纳指"},{proName:"FTSEMYX:FBMKLCI",title:"KLCI"}],
+showSymbolLogo:true,colorTheme:"dark",isTransparent:true,displayMode:"adaptive",locale:"zh_CN"});
+d.appendChild(sc);el.appendChild(d);
+</script></body></html>
