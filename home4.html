@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的交易台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#fff;font-family:Arial;padding:16px}
+h1{font-size:26px;margin:8px 0 4px}.sub{color:#94a3b8;font-size:14px;margin-bottom:18px;line-height:1.8}
+button.card{display:block;width:100%;text-align:left;background:#111827;border:1px solid #1f2937;border-radius:18px;padding:20px;margin-bottom:14px;color:#fff}
+button.card:active{background:#1e293b}
+.t{font-size:20px;font-weight:bold}.d{color:#94a3b8;font-size:14px;margin-top:6px;line-height:1.6}
+.main{border-color:#2563eb!important;background:#172554!important}
+.tag{display:inline-block;background:#2563eb;border-radius:10px;padding:2px 10px;font-size:12px;margin-left:8px}
+#session{background:#111827;border-radius:14px;padding:14px;margin-bottom:18px;line-height:1.7}
+a{color:#60a5fa}
+</style></head><body>
+<h1>📈 我的交易台</h1>
+<div class="sub">黄金 · 外汇 · 美股 · 马股 · BTC</div>
+<div id="session"></div>
+<button class="card main" onclick="location.href='pro9.html'">
+<div class="t">🧠 专业决策台 Pro9 <span class="tag">主力</span></div>
+<div class="d">7周期共振 M1-D1 · AI开仓检查 · AI宏观分析 · 中文财经日历 · 仓位计算 · 价格提醒</div></button>
+<button class="card" onclick="location.href='live.html'">
+<div class="t">📊 实盘监控</div>
+<div class="d">黄金外汇实时K线 · 技术信号 · 外汇热力图</div></button>
+<button class="card" onclick="location.href='market-screener.html'">
+<div class="t">🔍 市场筛选器</div>
+<div class="d">马股 / 美股 / Crypto 快速扫描</div></button>
+<button class="card" onclick="location.href='index.html'">
+<div class="t">🤖 外汇 AI 代理人</div>
+<div class="d">交易想法复核 · R:R 检查 · 冷静分析</div></button>
+<div class="sub">旧版本存档：
+<a href="home.html">旧导航</a> · <a href="home2.html">导航2</a> ·
+<a href="home3.html">导航3</a> ·
+<a href="pro5.html">Pro5</a> · <a href="pro6.html">Pro6</a> ·
+<a href="pro7.html">Pro7</a> · <a href="pro8.html">Pro8</a></div>
+<script>
+function sess(){let h=new Date().getHours();
+let s=h>=20||h<1?"🔥 纽约时段：波动最大":h>=15?"🇬🇧 伦敦时段：趋势容易出来":
+h>=8?"🌏 亚洲时段：黄金易假突破，减小仓位":"😴 市场清淡：点差大，少做";
+let wk=[0,6].includes(new Date().getDay())?"<br>⚠️ 周末休市，黄金外汇价格不动，BTC除外":"";
+session.innerHTML=`马来西亚时间 ${new Date().toLocaleString()}<br><b>${s}</b>${wk}`}
+sess();setInterval(sess,30000);
+</script></body></html>
