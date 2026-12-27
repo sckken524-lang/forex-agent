@@ -1,63 +1,100 @@
 <!DOCTYPE html>
 <html lang="zh"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>我的交易台</title>
+<title>专业决策台 Pro9</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#fff;font-family:Arial;padding:16px}
-h1{font-size:26px;margin:8px 0 4px}.sub{color:#94a3b8;font-size:14px;margin-bottom:18px;line-height:1.8}
-a.card{display:block;background:#111827;border:1px solid #1f2937;border-radius:18px;padding:20px;margin-bottom:14px;color:#fff;text-decoration:none}
-a.card:active{background:#1e293b}
-.t{font-size:20px;font-weight:bold}.d{color:#94a3b8;font-size:14px;margin-top:6px;line-height:1.6}
-.main{border-color:#2563eb!important;background:#172554!important}
-.tag{display:inline-block;background:#2563eb;border-radius:10px;padding:2px 10px;font-size:12px;margin-left:8px}
-#session{background:#111827;border-radius:14px;padding:14px;margin-bottom:18px;line-height:1.7}
-a{color:#60a5fa}
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#fff;font-family:Arial;padding:14px}
+h1{font-size:24px}.card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:16px;margin-bottom:14px}
+button{background:#1e293b;color:#fff;border:1px solid #334155;border-radius:12px;padding:10px 14px;margin:4px;font-size:15px}
+button.on{background:#2563eb}button.big{width:100%;background:#2563eb;font-size:17px;padding:14px}
+input,select{width:100%;background:#0b1220;color:#fff;border:1px solid #334155;border-radius:10px;padding:11px;margin:5px 0 10px;font-size:16px}
+label{color:#94a3b8;font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#chart{height:420px}.gauge{height:300px;margin-bottom:10px}
+.out{white-space:pre-wrap;line-height:1.7;background:#0b1220;border-radius:12px;padding:12px;margin-top:10px}
 </style></head><body>
-<h1>📈 我的交易台</h1>
-<div class="sub">黄金 · 外汇 · 美股 · 马股 · BTC</div>
-<div id="session"></div>
-<div id="tape"></div>
+<h1>🧠 专业决策台 Pro9</h1>
 
-<a class="card main" href="pro9.html">
-<div class="t">🧠 专业决策台 Pro9 <span class="tag">主力</span></div>
-<div class="d">7周期共振 M1-D1 · AI开仓检查 · AI宏观分析 · 中文财经日历 · 仓位计算 · 价格提醒</div></a>
+<div class="card"><div id="syms"></div><div id="chart"></div></div>
 
-<a class="card" href="live.html">
-<div class="t">📊 实盘监控</div>
-<div class="d">黄金外汇实时K线 · 技术信号 · 外汇热力图</div></a>
+<div class="card"><h3>📊 7周期共振（照仪表盘填到下面清单）</h3><div id="gauges"></div></div>
 
-<a class="card" href="market-screener.html">
-<div class="t">🔍 市场筛选器</div>
-<div class="d">马股 / 美股 / Crypto 快速扫描</div></a>
+<div class="card"><h3>🌍 宏观四格（今日涨跌%）</h3>
+<div class="grid">
+<div><label>美元指数 DXY</label><input id="dxy" type="number" step="0.01" placeholder="例 -0.20"></div>
+<div><label>美债10年期</label><input id="us10y" type="number" step="0.01" placeholder="例 0.05"></div>
+<div><label>VIX 恐慌指数</label><input id="vix" type="number" step="0.01" placeholder="例 1.50"></div>
+<div><label>原油</label><input id="oil" type="number" step="0.01" placeholder="例 0.80"></div>
+</div>
+<label>Gemini API Key（只存在你手机）</label>
+<input id="key" type="password" placeholder="粘贴你的 Key">
+<button class="big" onclick="macroAI()">🤖 AI 宏观分析</button>
+<div class="out" id="macroOut">先填四格，再点分析。</div></div>
 
-<a class="card" href="index.html">
-<div class="t">🤖 外汇 AI 代理人</div>
-<div class="d">交易想法复核 · R:R 检查 · 冷静分析</div></a>
+<div class="card"><h3>✅ 开仓清单</h3>
+<div id="sigs"></div>
+<label>下一个红色数据还有几分钟（没有填 999）</label>
+<input id="news" type="number" placeholder="999">
+<label><input id="macroOk" type="checkbox" style="width:auto"> 宏观已确认（已看上面 AI 分析）</label>
+<button class="big" onclick="checkAI()">🤖 AI 开仓检查</button>
+<div class="out" id="checkOut">照仪表盘改7个周期，不要用默认全买。</div></div>
 
-<div class="sub">旧版本存档：
-<a href="home.html">旧导航</a> ·
-<a href="pro.html">Pro1</a> · <a href="pro2.html">Pro2</a> ·
-<a href="pro3.html">Pro3</a> · <a href="pro4.html">Pro4</a> ·
-<a href="pro5.html">Pro5</a> · <a href="pro6.html">Pro6</a> ·
-<a href="pro7.html">Pro7</a> · <a href="pro8.html">Pro8</a></div>
+<div class="card"><h3>🧮 仓位计算</h3>
+<label>账户金额 USD</label><input id="bal" type="number" placeholder="1000">
+<label>单笔风险 %</label><input id="risk" type="number" placeholder="1">
+<label>止损距离（美元/盎司，黄金）</label><input id="sl" type="number" placeholder="10">
+<button class="big" onclick="calc()">计算手数</button>
+<div class="out" id="calcOut"></div></div>
 
+<script src="https://s3.tradingview.com/tv.js"></script>
 <script>
-function sess(){let h=new Date().getHours();
-let s=h>=20||h<1?"🔥 纽约时段：波动最大":h>=15?"🇬🇧 伦敦时段：趋势容易出来":
-h>=8?"🌏 亚洲时段：黄金易假突破，减小仓位":"😴 市场清淡：点差大，少做";
-let wk=[0,6].includes(new Date().getDay())?"<br>⚠️ 周末休市，黄金外汇价格不动，BTC除外":"";
-session.innerHTML=`马来西亚时间 ${new Date().toLocaleString()}<br><b>${s}</b>${wk}`}
-sess();setInterval(sess,30000);
-let d=document.createElement("div");d.className="tradingview-widget-container";
-d.innerHTML='<div class="tradingview-widget-container__widget"></div>';
+let SYMS=[["🥇 黄金","OANDA:XAUUSD"],["💵 EURUSD","OANDA:EURUSD"],["💷 GBPUSD","OANDA:GBPUSD"],
+["💴 USDJPY","OANDA:USDJPY"],["₿ BTC","BINANCE:BTCUSDT"],["🛢 原油","TVC:USOIL"]];
+let cur=SYMS[0], TF=[["M1","1"],["M5","5"],["M15","15"],["H1","60"],["H4","240"],["D1","1D"],["W1","1W"]];
+key.value=localStorage.getItem("geminiKey")||"";
+key.onchange=()=>localStorage.setItem("geminiKey",key.value.trim());
+
+SYMS.forEach((s,i)=>{let b=document.createElement("button");b.textContent=s[0];
+if(!i)b.className="on";b.onclick=()=>{cur=s;document.querySelectorAll("#syms button").forEach(x=>x.className="");
+b.className="on";draw()};syms.appendChild(b)});
+
+TF.forEach(t=>{let d=document.createElement("div");
+d.innerHTML=`<label>${t[0]}</label><select id="sig_${t[0]}">
+<option>买入</option><option>卖出</option><option>中立</option></select>`;sigs.appendChild(d)});
+
+function draw(){
+chart.innerHTML="";new TradingView.widget({container_id:"chart",symbol:cur[1],interval:"15",
+theme:"dark",locale:"zh_CN",autosize:true,hide_side_toolbar:false});
+gauges.innerHTML="";
+TF.forEach(t=>{let w=document.createElement("div");w.className="tradingview-widget-container gauge";
+w.innerHTML='<div class="tradingview-widget-container__widget"></div>';
 let sc=document.createElement("script");
-sc.src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js";
-sc.async=true;
-sc.innerHTML=JSON.stringify({symbols:[
-{proName:"OANDA:XAUUSD",title:"🥇 黄金"},{proName:"OANDA:EURUSD",title:"EURUSD"},
-{proName:"OANDA:GBPUSD",title:"GBPUSD"},{proName:"OANDA:USDJPY",title:"USDJPY"},
-{proName:"BINANCE:BTCUSDT",title:"BTC"},{proName:"TVC:USOIL",title:"原油"},
-{proName:"NASDAQ:NDX",title:"纳指"},{proName:"FTSEMYX:FBMKLCI",title:"KLCI"}],
-showSymbolLogo:true,colorTheme:"dark",isTransparent:true,displayMode:"adaptive",locale:"zh_CN"});
-d.appendChild(sc);tape.appendChild(d);
+sc.src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js";
+sc.async=true;sc.innerHTML=JSON.stringify({interval:t[1],width:"100%",height:"100%",
+symbol:cur[1],showIntervalTabs:false,displayMode:"single",locale:"zh_CN",colorTheme:"dark"});
+w.appendChild(sc);gauges.appendChild(w)})}
+draw();
+
+async function askAI(prompt){
+let k=key.value.trim();if(!k)return "先填 Gemini API Key。";
+localStorage.setItem("geminiKey",k);
+let r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+k,
+{method:"POST",headers:{"Content-Type":"application/json"},
+body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+let j=await r.json();
+return j.candidates?.[0]?.content?.parts?.[0]?.text||("出错："+JSON.stringify(j).slice(0,300))}
+
+async function macroAI(){macroOut.textContent="分析中...";
+macroOut.textContent=await askAI(`你是宏观分析师。今日涨跌%：美元指数${dxy.value}，美债10年期${us10y.value}，VIX${vix.value}，原油${oil.value}。
+只用这些今日数据，不要编造其他日期数据。判断对黄金和美元货币对偏多/偏空/中性，给理由和操作建议，中文简洁。`)}
+
+async function checkAI(){checkOut.textContent="检查中...";
+let s=TF.map(t=>t[0]+"="+document.getElementById("sig_"+t[0]).value).join("，");
+checkOut.textContent=await askAI(`你是开仓风控。品种${cur[0]}，7周期信号：${s}。
+红色数据分钟数：${news.value||"未填"}，宏观已确认：${macroOk.checked?"是":"否"}。
+规则：红色数据30分钟内禁止开仓；宏观未确认只能等确认；大周期D1/W1与小周期反向要警告；信号不一致给等确认。
+最后明确给一个结论：【可开仓】【等确认】【禁止开仓】，中文简洁列理由。`)}
+
+function calc(){let riskAmt=bal.value*risk.value/100;
+let lots=riskAmt/(sl.value*100);
+calcOut.textContent=`单笔最多亏 $${riskAmt.toFixed(2)}\n建议手数约 ${lots.toFixed(3)} 手（黄金1手=100盎司）\n低于0.01手就用0.01并缩小止损或别做。`}
 </script></body></html>
