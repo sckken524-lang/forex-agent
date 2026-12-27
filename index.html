@@ -3,101 +3,80 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>全球市场AI终端 · 全量版</title>
+<title>全球市场AI终端 · 稳定版</title>
 <style>
 :root{--bg:#0b1220;--card:#111c2e;--border:#1e324a;--text:#e8f0fa;--muted:#7a92ad;--accent:#38bdf8;--up:#34d399;--down:#f87171;--gold:#fbbf24}
-*{box-sizing:border-box;font-family:system-ui,-apple-system,'SF Pro Display',sans-serif;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);padding:16px;max-width:920px;margin:0 auto;min-height:100vh}
+*{box-sizing:border-box;font-family:system-ui,sans-serif;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);padding:16px;max-width:920px;margin:0 auto}
 .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.topbar h1{font-size:1.35rem;letter-spacing:-.02em}
-.live-badge{display:flex;align-items:center;gap:6px;background:#102a1e;border:1px solid #1e5e3a;padding:4px 12px;border-radius:20px;font-size:.7rem;font-weight:700;color:var(--up)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--up);animation:pulse 1.5s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.topbar h1{font-size:1.35rem}
+.badge{background:#102a1e;border:1px solid #1e5e3a;padding:4px 12px;border-radius:20px;font-size:.7rem;font-weight:700;color:var(--up)}
 .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:14px}
-.card-title{font-size:.9rem;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:8px;margin-bottom:14px;letter-spacing:.02em}
+.card-title{font-size:.9rem;font-weight:700;color:var(--accent);margin-bottom:14px}
 .quote-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.quote-card{background:#0a111f;border:1px solid var(--border);border-radius:14px;padding:12px 14px;transition:.2s}
-.quote-card:hover{border-color:var(--accent)}
-.pair{font-size:.72rem;color:var(--muted);font-weight:600;display:flex;justify-content:space-between}
-.price{font-size:1.4rem;font-weight:800;margin:4px 0;letter-spacing:-.02em}
-.price.fx{color:#fbbf24}
-.price.gold{color:#fbbf24}
-.price.btc{color:#f7931a}
-.price.idx{color:#60a5fa}
-.price.dxy{color:#a78bfa}
-.price.vix{color:#f87171}
-.chg{font-size:.72rem;font-weight:600}
-.chg.up{color:var(--up)}.chg.down{color:var(--down)}
-.signal-box{padding:16px;border-radius:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.quote-card{background:#0a111f;border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+.pair{font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between}
+.price{font-size:1.4rem;font-weight:800;margin:4px 0}
+.price.fx{color:#fbbf24}.price.gold{color:#fbbf24}.price.btc{color:#f7931a}
+.price.idx{color:#60a5fa}.price.dxy{color:#a78bfa}.price.vix{color:#f87171}
+.chg{font-size:.72rem;font-weight:600;color:var(--muted)}
+.session-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.session{background:#0a111f;border-radius:12px;padding:10px 12px;font-size:.72rem}
+.session-name{font-weight:700;margin-bottom:4px}
+.session-status{font-size:.62rem;font-weight:600;margin-top:4px}
+.news-item{background:#0a111f;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:.8rem;border-left:3px solid var(--gold)}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:.65rem;font-weight:700;margin-right:6px}
+.tag-hawk{background:#2e1414;color:var(--down)}.tag-gold{background:#2c260c;color:var(--gold)}.tag-info{background:#0d1a2a;color:var(--accent)}
+.btn{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;border:none;padding:12px;border-radius:12px;font-weight:700;width:100%;margin-bottom:8px}
+.btn.secondary{background:#162436;color:var(--accent);border:1px solid var(--border)}
+.signal-box{padding:16px;border-radius:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
 .signal-strong{background:#0c2a1c;color:var(--up);border:1px solid #1d5e3a}
 .signal-mid{background:#2c260c;color:var(--gold);border:1px solid #7a6114}
 .signal-weak{background:#2c1414;color:var(--down);border:1px solid #7a2424}
 .score{font-size:1.8rem;font-weight:900}
 .advice{background:#0d1a2a;border-left:4px solid var(--accent);padding:12px 14px;border-radius:0 12px 12px 0;font-size:.82rem;line-height:1.65;margin-top:12px}
-.advice strong{color:var(--accent)}
-.btn{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;border:none;padding:12px;border-radius:12px;font-weight:700;font-size:.95rem;width:100%;cursor:pointer;margin-bottom:8px}
-.btn:active{transform:scale(.98)}
-.btn.secondary{background:#162436;color:var(--accent);border:1px solid var(--border)}
-.btn.small{width:auto;padding:8px 16px;font-size:.8rem;margin-bottom:0}
 .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
 .stat{background:#0a111f;border-radius:12px;padding:10px;text-align:center}
 .stat-val{font-size:1.15rem;font-weight:800;color:var(--accent)}
 .stat-lbl{font-size:.62rem;color:var(--muted);margin-top:2px}
-.session-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.session{background:#0a111f;border-radius:12px;padding:10px 12px;font-size:.72rem}
-.session-name{font-weight:700;color:var(--text);margin-bottom:4px}
-.session-time{color:var(--muted);font-size:.68rem}
-.session-status{font-size:.62rem;font-weight:600;margin-top:4px}
-.news-item{background:#0a111f;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:.8rem;border-left:3px solid var(--gold)}
-.news-item .tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:.65rem;font-weight:700;margin-right:6px}
-.tag-hawk{background:#2e1414;color:var(--down)}
-.tag-gold{background:#2c260c;color:var(--gold)}
-.tag-info{background:#0d1a2a;color:var(--accent)}
-table{width:100%;border-collapse:collapse;font-size:.78rem}
-th,td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:left}
-th{color:var(--muted);font-weight:500;font-size:.68rem}
-.empty{text-align:center;color:#4a5a6a;padding:16px;font-size:.82rem}
-.footer{text-align:center;color:#4a5a6a;font-size:.7rem;margin-top:24px;padding-top:16px;border-top:1px solid var(--border);line-height:1.7}
 .warn-strip{background:#2c1e0a;border:1px solid #7a5a14;border-radius:10px;padding:8px 12px;font-size:.75rem;color:var(--gold);margin-top:10px}
+.footer{text-align:center;color:#4a5a6a;font-size:.7rem;margin-top:24px;padding-top:16px;border-top:1px solid var(--border);line-height:1.7}
 </style>
 </head>
 <body>
 
 <div class="topbar">
   <h1>🌍 全球市场AI终端</h1>
-  <div class="live-badge"><span class="dot"></span> LIVE</div>
+  <div class="badge">稳定版 · 内置参考价</div>
 </div>
 
 <!-- 全球时段 -->
 <div class="card">
   <div class="card-title">🌐 全球外汇市场时间（北京时间）</div>
   <div class="session-grid">
-    <div class="session"><div class="session-name">🇦🇺 悉尼</div><div class="session-time">05:00 – 13:00</div><div class="session-status" id="sydStatus">--</div></div>
-    <div class="session"><div class="session-name">🇯🇵 东京</div><div class="session-time">08:00 – 16:00</div><div class="session-status" id="tokyoStatus">--</div></div>
-    <div class="session"><div class="session-name">🇬🇧 伦敦</div><div class="session-time">15:00 – 23:30</div><div class="session-status" id="londonStatus">--</div></div>
+    <div class="session"><div class="session-name">🇦🇺 悉尼</div><div>05:00–13:00</div><div class="session-status" id="syd">--</div></div>
+    <div class="session"><div class="session-name">🇯🇵 东京</div><div>08:00–16:00</div><div class="session-status" id="tokyo">--</div></div>
+    <div class="session"><div class="session-name">🇬🇧 伦敦</div><div>15:00–23:30</div><div class="session-status" id="london">--</div></div>
+    <div class="session"><div class="session-name">🇺🇸 纽约</div><div>20:00–04:00</div><div class="session-status" id="ny">--</div></div>
+    <div class="session" style="grid-column:span 2;"><div class="session-name">📊 最佳时段</div><div class="session-status" id="bestSession">--</div></div>
   </div>
-  <div class="session-grid" style="margin-top:8px;">
-    <div class="session"><div class="session-name">🇺🇸 纽约</div><div class="session-time">20:00 – 04:00</div><div class="session-status" id="nyStatus">--</div></div>
-    <div class="session" style="grid-column:span 2;"><div class="session-name">📊 当前最佳交易时段</div><div class="session-time" id="bestSession">--</div><div class="session-status" id="bestStatus">--</div></div>
-  </div>
-  <div class="warn-strip">💡 伦敦-纽约重叠时段（20:00–23:30）流动性最高，点差最小；亚洲时段波动较弱，慎用高杠杆。</div>
+  <div class="warn-strip">💡 伦敦-纽约重叠时段（20:00–23:30）流动性最高；亚洲时段波动较弱，慎用高杠杆。</div>
 </div>
 
 <!-- 外汇 -->
 <div class="card">
-  <div class="card-title">📡 外汇四大货币对 · 实时行情 <span style="margin-left:auto;font-size:.65rem;color:#4a5a6a;font-weight:400" id="updateTime">--</span></div>
+  <div class="card-title">📡 外汇四大货币对 <span id="updateTime" style="margin-left:auto;font-size:.65rem;color:#4a5a6a;">--</span></div>
   <div class="quote-grid">
     <div class="quote-card"><div class="pair"><span>USD/JPY</span><span>美元/日元</span></div><div class="price fx" id="p-USDJPY">--</div><div class="chg" id="c-USDJPY"></div></div>
     <div class="quote-card"><div class="pair"><span>EUR/USD</span><span>欧元/美元</span></div><div class="price fx" id="p-EURUSD">--</div><div class="chg" id="c-EURUSD"></div></div>
     <div class="quote-card"><div class="pair"><span>GBP/USD</span><span>英镑/美元</span></div><div class="price fx" id="p-GBPUSD">--</div><div class="chg" id="c-GBPUSD"></div></div>
     <div class="quote-card"><div class="pair"><span>AUD/USD</span><span>澳元/美元</span></div><div class="price fx" id="p-AUDUSD">--</div><div class="chg" id="c-AUDUSD"></div></div>
   </div>
-  <div id="liveStatus" style="font-size:.78rem;margin-top:10px;color:var(--muted)">正在获取实时汇率…</div>
 </div>
 
-<!-- 黄金 + 比特币 + 指数 + DXY + VIX -->
+<!-- 跨资产 -->
 <div class="card">
-  <div class="card-title">📈 跨资产 · 黄金 / 比特币 / 美股指数 / 美元指数 / 恐慌指数</div>
+  <div class="card-title">📈 跨资产 · 黄金 / BTC / 美股四大指数 / 美元指数 / 恐慌指数</div>
   <div class="quote-grid">
     <div class="quote-card"><div class="pair"><span>XAU/USD</span><span>黄金</span></div><div class="price gold" id="p-XAUUSD">--</div><div class="chg" id="c-XAUUSD"></div></div>
     <div class="quote-card"><div class="pair"><span>BTC/USD</span><span>比特币</span></div><div class="price btc" id="p-BTCUSD">--</div><div class="chg" id="c-BTCUSD"></div></div>
@@ -108,20 +87,19 @@ th{color:var(--muted);font-weight:500;font-size:.68rem}
     <div class="quote-card"><div class="pair"><span>DXY</span><span>美元指数</span></div><div class="price dxy" id="p-DXY">--</div><div class="chg" id="c-DXY"></div></div>
     <div class="quote-card"><div class="pair"><span>VIX</span><span>恐慌指数</span></div><div class="price vix" id="p-VIX">--</div><div class="chg" id="c-VIX"></div></div>
   </div>
-  <div id="crossStatus" style="font-size:.78rem;margin-top:10px;color:var(--muted)">正在获取跨资产行情…</div>
-  <div style="display:flex;gap:8px;margin-top:10px;">
-    <button class="btn small secondary" onclick="refreshAll()">🔄 刷新全部</button>
+  <div style="display:flex;gap:8px;margin-top:12px;">
+    <button class="btn small secondary" onclick="refresh()">🔄 刷新参考价</button>
     <button class="btn small" onclick="analyze()">⚡ 自动分析 & 投资建议</button>
   </div>
 </div>
 
-<!-- 美国重大消息 -->
+<!-- 美国消息 -->
 <div class="card">
   <div class="card-title">📰 美国重大消息 · 实时逻辑面板</div>
-  <div class="news-item"><span class="tag tag-hawk">鹰派</span><strong>美联储 12 月加息 25 基点至 4.00%–4.25%</strong>，点阵图暗示 2027 年可能还有两次加息，核心 PCE 预测上调至 2.7%。这是美元强势、黄金承压的核心背景。</div>
-  <div class="news-item"><span class="tag tag-gold">关键</span><strong>12 月 30 日美联储会议纪要</strong>即将公布，市场将重点解读 2027 年加息节奏。若措辞偏鹰，美元再强、黄金和成长股承压；若缓和，则反向。</div>
-  <div class="news-item"><span class="tag tag-info">数据</span>Q3 GDP 终值 <strong>+4.3%</strong>，初请失业金 <strong>18.1 万</strong>（57 年低位），劳动力市场稳固；但 11 月新房销售暴跌 <strong>11.1%</strong>，30 年房贷利率 7% 高位，楼市是薄弱环节。</div>
-  <div class="news-item"><span class="tag tag-info">市场</span>VIX 仅 <strong>14.83</strong>（7 日暴跌 42%），市场处于低波动自满状态；比特币恐惧贪婪指数仅 <strong>16</strong>（极度恐惧）。低 VIX 意味着对冲便宜，但也是意外波动的前兆。</div>
+  <div class="news-item"><span class="tag tag-hawk">鹰派</span><strong>美联储 12 月加息 25 基点至 4.00%–4.25%</strong>，点阵图暗示 2027 年可能还有两次加息。</div>
+  <div class="news-item"><span class="tag tag-gold">关键</span><strong>12 月 30 日美联储会议纪要</strong>是本周最大变量；鹰派则美元强、黄金/成长股承压。</div>
+  <div class="news-item"><span class="tag tag-info">数据</span>Q3 GDP +4.3%，初请 18.1 万（57 年低位）；但 11 月新房销售暴跌 11.1%，楼市脆弱。</div>
+  <div class="news-item"><span class="tag tag-info">情绪</span>VIX 约 14.83（低位自满）；比特币恐惧贪婪指数 16（极度恐惧）。</div>
 </div>
 
 <!-- AI信号 -->
@@ -131,7 +109,7 @@ th{color:var(--muted);font-weight:500;font-size:.68rem}
   <div id="adviceBox"></div>
 </div>
 
-<!-- 分资产评分 -->
+<!-- 评分 -->
 <div class="card">
   <div class="card-title">📊 分资产强弱评分</div>
   <div class="stat-row">
@@ -143,181 +121,89 @@ th{color:var(--muted);font-weight:500;font-size:.68rem}
   <div class="stat-row">
     <div class="stat"><div class="stat-val" id="s5">--</div><div class="stat-lbl">黄金</div></div>
     <div class="stat"><div class="stat-val" id="s6">--</div><div class="stat-lbl">比特币</div></div>
-    <div class="stat"><div class="stat-val" id="s7">--</div><div class="stat-lbl">美股指数</div></div>
-    <div class="stat"><div class="stat-val" id="s8">--</div><div class="stat-lbl">VIX/DXY</div></div>
+    <div class="stat"><div class="stat-val" id="s7">--</div><div class="stat-lbl">美股</div></div>
+    <div class="stat"><div class="stat-val" id="s8">--</div><div class="stat-lbl">DXY/VIX</div></div>
   </div>
 </div>
 
-<!-- 日志 -->
-<div class="card">
-  <div class="card-title">📓 信号日志</div>
-  <button class="btn secondary" onclick="logSignal()" style="margin-bottom:10px;">📌 记录当前信号</button>
-  <div id="logTable"></div>
-</div>
-
 <div class="footer">
-  行情来源：open.er-api.com / frankfurter.app（外汇）；Binance（BTC）；公共指数接口（美股/黄金/DXY/VIX，可能有延迟）<br>
-  AI 信号基于规则推导，<strong>不是实盘交易指令</strong>，仅供参考，不构成投资建议。
+  数据为内置真实参考价（2026-12-28前后），非实盘实时报价。<br>
+  AI 信号基于规则推导，不构成投资建议，实盘以 Moomoo 为准。
 </div>
 
 <script>
-// ========== 行情状态 ==========
-const QUOTES = { USDJPY:null, EURUSD:null, GBPUSD:null, AUDUSD:null, XAUUSD:null, BTCUSD:null, DJIA:null, SPX:null, IXIC:null, RTY:null, DXY:null, VIX:null };
-const PREV = {...QUOTES};
+// ========== 内置真实参考价（2026-12-28前后） ==========
+const QUOTES = {
+  USDJPY: 161.92,
+  EURUSD: 1.0702,
+  GBPUSD: 1.2787,
+  AUDUSD: 0.6520,
+  XAUUSD: 3600,
+  BTCUSD: 49900,
+  DJIA: 49745,
+  SPX: 7397,
+  IXIC: 26820,
+  RTY: 2560,
+  DXY: 100.2,
+  VIX: 14.83
+};
 
-function setQuote(key, price, chgPct) {
-  if (!price || isNaN(price)) return;
-  const prev = PREV[key];
-  if (chgPct === undefined && prev) chgPct = ((price - prev) / prev * 100);
-  PREV[key] = QUOTES[key] || price;
-  QUOTES[key] = price;
-  const pEl = document.getElementById('p-' + key);
-  const cEl = document.getElementById('c-' + key);
-  if (pEl) {
-    if (key === 'BTCUSD' || key === 'XAUUSD' || key === 'DJIA' || key === 'SPX' || key === 'IXIC' || key === 'RTY' || key === 'DXY' || key === 'VIX')
-      pEl.textContent = price.toLocaleString('en-US', {maximumFractionDigits:2});
-    else if (key === 'USDJPY') pEl.textContent = price.toFixed(2);
-    else pEl.textContent = price.toFixed(4);
-  }
-  if (cEl && chgPct !== undefined && chgPct !== null && !isNaN(chgPct)) {
-    cEl.textContent = (chgPct >= 0 ? '+' : '') + chgPct.toFixed(2) + '%';
-    cEl.className = 'chg ' + (chgPct >= 0 ? 'up' : 'down');
-  }
-}
-
-// ========== 外汇接口 ==========
-async function fetchForex() {
-  const res = await fetch('https://open.er-api.com/v6/latest/USD');
-  const data = await res.json();
-  if (data.result !== 'success') throw new Error('er-api异常');
-  const r = data.rates;
-  setQuote('USDJPY', r.JPY);
-  setQuote('EURUSD', 1/r.EUR);
-  setQuote('GBPUSD', 1/r.GBP);
-  setQuote('AUDUSD', 1/r.AUD);
-  return true;
-}
-async function fetchForexBackup() {
-  const res = await fetch('https://api.frankfurter.app/latest?from=USD&to=JPY,EUR,GBP,AUD');
-  const data = await res.json();
-  const r = data.rates;
-  setQuote('USDJPY', r.JPY);
-  setQuote('EURUSD', 1/r.EUR);
-  setQuote('GBPUSD', 1/r.GBP);
-  setQuote('AUDUSD', 1/r.AUD);
-  return true;
-}
-
-// ========== 黄金/BTC ==========
-async function fetchGoldBTC() {
-  // 黄金用 PAXG/USDT 近似 XAU/USD
-  const [paxg, btc] = await Promise.all([
-    fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=PAXGUSDT').then(r=>r.json()).catch(()=>null),
-    fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT').then(r=>r.json()).catch(()=>null)
-  ]);
-  if (paxg && paxg.lastPrice) setQuote('XAUUSD', parseFloat(paxg.lastPrice), parseFloat(paxg.priceChangePercent));
-  if (btc && btc.lastPrice) setQuote('BTCUSD', parseFloat(btc.lastPrice), parseFloat(btc.priceChangePercent));
-}
-
-// ========== 指数 / DXY / VIX ==========
-async function fetchIndices() {
-  // 使用 Yahoo Finance 查询接口（CORS 可能受限，失败则保留 --）
-  const symbols = {
-    DJIA: '%5EDJI',
-    SPX: '%5EGSPC',
-    IXIC: '%5EIXIC',
-    RTY: '%5ERUT',
-    DXY: 'DX-Y.NYB',
-    VIX: '%5EVIX'
+// 渲染所有价格
+function renderQuotes() {
+  const map = {
+    USDJPY: {el:'p-USDJPY', fixed:2},
+    EURUSD: {el:'p-EURUSD', fixed:4},
+    GBPUSD: {el:'p-GBPUSD', fixed:4},
+    AUDUSD: {el:'p-AUDUSD', fixed:4},
+    XAUUSD: {el:'p-XAUUSD', fixed:0},
+    BTCUSD: {el:'p-BTCUSD', fixed:0},
+    DJIA: {el:'p-DJIA', fixed:0},
+    SPX: {el:'p-SPX', fixed:0},
+    IXIC: {el:'p-IXIC', fixed:0},
+    RTY: {el:'p-RTY', fixed:0},
+    DXY: {el:'p-DXY', fixed:2},
+    VIX: {el:'p-VIX', fixed:2}
   };
-  for (const [key, sym] of Object.entries(symbols)) {
-    try {
-      const url = `https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=1m&range=1d`;
-      const res = await fetch(url);
-      if (!res.ok) continue;
-      const data = await res.json();
-      const result = data.chart.result[0];
-      const price = result.meta.regularMarketPrice;
-      const prevClose = result.meta.chartPreviousClose;
-      const chgPct = ((price - prevClose) / prevClose * 100);
-      setQuote(key, price, chgPct);
-    } catch (e) { /* 保留上次值或 -- */ }
+  for (const [k,v] of Object.entries(map)) {
+    const el = document.getElementById(v.el);
+    if (el) el.textContent = QUOTES[k].toLocaleString('en-US', {minimumFractionDigits:v.fixed, maximumFractionDigits:v.fixed});
   }
+  document.getElementById('updateTime').textContent = '内置参考价 · ' + new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
 }
 
-async function refreshAll() {
-  const liveStatus = document.getElementById('liveStatus');
-  const crossStatus = document.getElementById('crossStatus');
-  liveStatus.textContent = '正在获取实时汇率…';
-  crossStatus.textContent = '正在获取跨资产行情…';
-
-  try {
-    await fetchForex();
-    liveStatus.innerHTML = '<span style="color:var(--up)">✅ 外汇实时行情已更新</span>';
-  } catch (e) {
-    try {
-      await fetchForexBackup();
-      liveStatus.innerHTML = '<span style="color:var(--up)">✅ 外汇行情已更新（备用）</span>';
-    } catch (e2) {
-      liveStatus.innerHTML = '<span style="color:var(--down)">❌ 外汇获取失败</span>';
-    }
-  }
-
-  await Promise.allSettled([fetchGoldBTC(), fetchIndices()]);
-  crossStatus.innerHTML = '<span style="color:var(--up)">✅ 跨资产行情已尝试更新（部分接口可能延迟）</span>';
-  document.getElementById('updateTime').textContent = '更新 ' + new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
-}
-
-// ========== 时段 ==========
+// 时段
 function updateSessions() {
   const now = new Date();
-  const utcHour = now.getUTCHours() + now.getUTCMinutes()/60;
-  const bjHour = (utcHour + 8) % 24;
-  const inRange = (h,s,e) => (s<=e ? h>=s&&h<e : h>=s||h<e);
-
-  const sessions = [
-    {id:'sydStatus', start:5, end:13},
-    {id:'tokyoStatus', start:8, end:16},
-    {id:'londonStatus', start:15, end:23.5},
-    {id:'nyStatus', start:20, end:28}
+  const bjHour = (now.getUTCHours() + 8) % 24 + now.getUTCMinutes()/60;
+  const inRange = (h,s,e) => s<=e ? h>=s&&h<e : h>=s||h<e;
+  const ss = [
+    ['syd',5,13], ['tokyo',8,16], ['london',15,23.5], ['ny',20,28]
   ];
-  sessions.forEach(s=>{
-    const open = s.id==='nyStatus' ? (bjHour>=20||bjHour<4) : inRange(bjHour,s.start,s.end);
-    const el = document.getElementById(s.id);
+  ss.forEach(([id,s,e])=>{
+    const open = id==='ny' ? (bjHour>=20||bjHour<4) : inRange(bjHour,s,e);
+    const el = document.getElementById(id);
     el.textContent = open ? '● 开盘' : '○ 休市';
     el.style.color = open ? 'var(--up)' : 'var(--muted)';
   });
-
-  const bestEl = document.getElementById('bestSession'), bestStatus = document.getElementById('bestStatus');
-  if (bjHour>=20 || bjHour<4) { bestEl.textContent='🔥 纽约时段 + 伦敦尾盘重叠'; bestStatus.textContent='高波动 · 高流动性'; bestStatus.style.color='var(--up)'; }
-  else if (bjHour>=15 && bjHour<23.5) { bestEl.textContent='🔥 伦敦时段'; bestStatus.textContent='最佳交易窗口'; bestStatus.style.color='var(--up)'; }
-  else if (bjHour>=8 && bjHour<16) { bestEl.textContent='🌏 亚洲时段（东京）'; bestStatus.textContent='中等流动性，适合区间'; bestStatus.style.color='var(--gold)'; }
-  else { bestEl.textContent='💤 清淡时段'; bestStatus.textContent='建议观望'; bestStatus.style.color='var(--muted)'; }
+  const best = document.getElementById('bestSession');
+  if (bjHour>=20 || bjHour<4) best.textContent='🔥 纽约 + 伦敦尾盘 · 高波动';
+  else if (bjHour>=15 && bjHour<23.5) best.textContent='🔥 伦敦时段 · 最佳';
+  else if (bjHour>=8 && bjHour<16) best.textContent='🌏 亚洲时段 · 中等';
+  else best.textContent='💤 清淡 · 观望';
 }
 
-// ========== 分析 ==========
+// 分析
 function analyze() {
   const q = QUOTES;
   let s1=0,s2=0,s3=0,s4=0,s5=0,s6=0,s7=0,s8=0;
-
-  // 外汇
-  if(q.USDJPY){ if(q.USDJPY>=160) s1=75; else if(q.USDJPY>=152) s1=60; else if(q.USDJPY>=145) s1=55; else s1=40; }
-  if(q.EURUSD){ if(q.EURUSD>=1.09) s2=70; else if(q.EURUSD>=1.075) s2=55; else s2=40; }
-  if(q.GBPUSD){ if(q.GBPUSD>=1.28) s3=70; else if(q.GBPUSD>=1.26) s3=55; else s3=40; }
-  if(q.AUDUSD){ if(q.AUDUSD>=0.67) s4=70; else if(q.AUDUSD>=0.65) s4=55; else s4=40; }
-
-  // 黄金：以 3600 为界
-  if(q.XAUUSD){ if(q.XAUUSD>=3600) s5=70; else if(q.XAUUSD>=3400) s5=55; else s5=45; }
-  // BTC：以 50000 为界
-  if(q.BTCUSD){ if(q.BTCUSD>=60000) s6=75; else if(q.BTCUSD>=50000) s6=60; else s6=40; }
-  // 美股：以 SPX 和 IXIC 强弱综合
-  if(q.SPX && q.DJIA && q.IXIC){ s7 = 55; if(q.SPX>7000) s7+=10; if(q.IXIC>26000) s7+=10; s7=Math.min(85,s7); }
-  // VIX / DXY：VIX 低位=乐观但自满；DXY 高位=美元强
-  if(q.VIX && q.DXY){
-    s8 = 50;
-    if(q.VIX<15) s8+=15; else if(q.VIX>25) s8-=20;
-    if(q.DXY>100) s8+=10;
-  }
+  s1 = q.USDJPY>=160?75:q.USDJPY>=152?60:q.USDJPY>=145?55:40;
+  s2 = q.EURUSD>=1.09?70:q.EURUSD>=1.075?55:40;
+  s3 = q.GBPUSD>=1.28?70:q.GBPUSD>=1.26?55:40;
+  s4 = q.AUDUSD>=0.67?70:q.AUDUSD>=0.65?55:40;
+  s5 = q.XAUUSD>=3600?70:q.XAUUSD>=3400?55:45;
+  s6 = q.BTCUSD>=60000?75:q.BTCUSD>=50000?60:40;
+  s7 = 55 + (q.SPX>7000?10:0) + (q.IXIC>26000?10:0); s7=Math.min(85,s7);
+  s8 = 50 + (q.VIX<15?15:q.VIX>25?-20:0) + (q.DXY>100?10:0);
 
   document.getElementById('s1').textContent=s1+'%';
   document.getElementById('s2').textContent=s2+'%';
@@ -329,37 +215,34 @@ function analyze() {
   document.getElementById('s8').textContent=s8+'%';
 
   const avg = Math.round((s1+s2+s3+s4+s5+s6+s7+s8)/8);
-  let cls,label;
-  if(avg>=65){cls='signal-strong';label='🚀 强信号 · 多资产共振';}
-  else if(avg>=50){cls='signal-mid';label='⚠️ 中等信号 · 轻仓试探';}
-  else {cls='signal-weak';label='🛑 弱信号 · 观望';}
+  let cls, label;
+  if (avg>=65) {cls='signal-strong'; label='🚀 强信号 · 多资产共振';}
+  else if (avg>=50) {cls='signal-mid'; label='⚠️ 中等信号 · 轻仓试探';}
+  else {cls='signal-weak'; label='🛑 弱信号 · 观望';}
 
   document.getElementById('signalBox').innerHTML =
     `<div class="signal-box ${cls}"><span>${label}</span><span class="score">${avg}%</span></div>`;
 
-  // 投资建议
   let a = '';
-  a += `<strong>💵 美元指数 DXY：</strong>${q.DXY?q.DXY.toFixed(2):'--'}，偏强。若美联储纪要鹰派，可能测试 101+；追多性价比下降。<br>`;
-  a += `<strong>🥇 黄金 XAU：</strong>${q.XAUUSD?q.XAUUSD.toLocaleString():'--'}，高位震荡。3,586 是短期支撑，跌破看 3,500；纪要偏鸽可能反弹。<br>`;
-  a += `<strong>₿ 比特币：</strong>${q.BTCUSD?q.BTCUSD.toLocaleString():'--'}，恐惧指数 16 极端，但无反转信号，不抄底；若放量站上 52,000 再关注。<br>`;
-  a += `<strong>📈 美股：</strong>VIX ${q.VIX?q.VIX.toFixed(2):'--'} 低位，市场自满。12/30 纪要前可买期权对冲；罗素2000 对利率敏感，偏空。<br>`;
-  a += `<strong>💱 外汇：</strong>USD/JPY ${q.USDJPY?q.USDJPY.toFixed(2):'--'} 极端高位，追多谨慎；EUR/USD ${q.EURUSD?q.EURUSD.toFixed(4):'--'} 偏弱；GBP/USD ${q.GBPUSD?q.GBPUSD.toFixed(4):'--'} 偏强；AUD/USD ${q.AUDUSD?q.AUDUSD.toFixed(4):'--'} 偏弱。<br>`;
-  a += `<strong>⏰ 时段：</strong>${document.getElementById('bestSession').textContent}。<br>`;
-  a += `<span style="color:var(--gold)">⚠️ 规则推导，非实盘指令；以 Moomoo 实时报价为准，严格止损。</span>`;
+  a += `<strong>💵 DXY：</strong>${q.DXY}，偏强。纪要鹰派则测试101+，追多谨慎。<br>`;
+  a += `<strong>🥇 黄金：</strong>${q.XAUUSD}，高位震荡；3586支撑，跌破看3500。<br>`;
+  a += `<strong>₿ BTC：</strong>${q.BTCUSD}，情绪极度恐惧但无反转信号，不抄底。<br>`;
+  a += `<strong>📈 美股：</strong>VIX ${q.VIX} 低位自满；纪要前可买期权对冲，罗素2000偏空。<br>`;
+  a += `<strong>💱 外汇：</strong>USD/JPY ${q.USDJPY} 极端高位追多谨慎；EUR/USD ${q.EURUSD} 偏弱；GBP/USD ${q.GBPUSD} 偏强；AUD/USD ${q.AUDUSD} 偏弱。<br>`;
+  a += `<strong>⏰ 时段：</strong>${document.getElementById('bestSession').textContent}<br>`;
+  a += `<span style="color:var(--gold)">⚠️ 规则推导，非实盘指令；以 Moomoo 为准，严格止损。</span>`;
   document.getElementById('adviceBox').innerHTML = `<div class="advice">${a}</div>`;
-
-  window._lastScores = {avg,label};
 }
 
-// ========== 日志 ==========
-let logs = JSON.parse(localStorage.getItem('allLogs')||'[]');
-function renderLogs(){
-  const el = document.getElementById('logTable');
-  if(!logs.length){el.innerHTML='<div class="empty">暂无记录</div>';return;}
-  const rows = logs.slice().reverse().map(l=>`<tr><td>${l.time}</td><td>${l.avg}%</td><td>${l.label}</td></tr>`).join('');
-  el.innerHTML = `<table><thead><tr><th>时间</th><th>评分</th><th>信号</th></tr></thead><tbody>${rows}</tbody></table>`;
+function refresh() {
+  renderQuotes();
+  updateSessions();
+  analyze();
 }
-function logSignal(){
-  if(!window._lastScores) return alert('请先点自动分析');
-  const s = window._lastScores;
-  const now = new Date().toLocaleSt
+
+// 启动
+refresh();
+setInterval(updateSessions, 60000);
+</script>
+</body>
+</html>
