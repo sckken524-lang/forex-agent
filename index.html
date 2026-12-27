@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>AI 股汇联动终端</title>
+<title>AI 股汇联动终端 · 自动行情</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:0}
 body{background:#0a0f1a;color:#e6edf5;padding:16px;max-width:900px;margin:0 auto;min-height:100vh}
@@ -36,29 +36,41 @@ th{color:#8a9bb0;font-weight:500;font-size:.75rem}
 .tag.loss{background:#2e0a0a;color:#f87171}
 .empty{text-align:center;color:#4a5a6a;padding:20px;font-size:.85rem}
 .footer{text-align:center;color:#4a5a6a;font-size:.75rem;margin-top:20px;padding-top:16px;border-top:1px solid #1e2d3d}
+.live{color:#4ade80;font-size:.75rem;margin-left:8px}
+.err{color:#f87171;font-size:.75rem}
 </style>
 </head>
 <body>
 
 <div class="header">
   <h1>🤖 AI 股汇联动终端</h1>
-  <div class="badge">LIVE SIGNAL ENGINE</div>
+  <div class="badge">AUTO LIVE DATA <span id="liveDot" class="live">●</span></div>
 </div>
 
-<!-- 输入区 -->
+<!-- 自动行情区 -->
 <div class="card">
-  <h2>📡 市场数据输入</h2>
+  <h2>📡 实时汇率（自动拉取）</h2>
   <div class="grid2">
-    <div><label>USD/EUR 当前价</label><input type="number" id="usdeur" step="0.0001" placeholder="1.0850"></div>
-    <div><label>USD/EUR 年度高点</label><input type="number" id="usdeurHigh" step="0.0001" placeholder="1.1200"></div>
-    <div><label>铁矿石期货（$/吨）</label><input type="number" id="iron" step="0.1" placeholder="118"></div>
+    <div><label>USD/JPY</label><input type="number" id="usdjpy" step="0.01" readonly></div>
+    <div><label>EUR/USD</label><input type="number" id="eurusd" step="0.0001" readonly></div>
+    <div><label>AUD/USD</label><input type="number" id="audusd" step="0.0001" readonly></div>
+    <div><label>USD/EUR（倒数）</label><input type="number" id="usdeur" step="0.0001" readonly></div>
+  </div>
+  <div id="liveStatus" class="err">正在获取实时汇率…</div>
+</div>
+
+<!-- 手动补充区 -->
+<div class="card">
+  <h2>🛠 补充参数</h2>
+  <div class="grid2">
+    <div><label>铁矿石期货（$/吨）</label><input type="number" id="iron" step="0.1" placeholder="如 120"></div>
     <div><label>铁矿石阈值</label><input type="number" id="ironTh" step="0.1" value="120"></div>
-    <div><label>AUD/USD 当前价</label><input type="number" id="audusd" step="0.0001" placeholder="0.6600"></div>
-    <div><label>USD/JPY 当前价</label><input type="number" id="usdjpy" step="0.01" placeholder="145.50"></div>
-    <div><label>距利率决议天数</label><input type="number" id="days" placeholder="2"></div>
-    <div><label>DXY 美元指数</label><input type="number" id="dxy" step="0.01" placeholder="104.20"></div>
-    <div><label>股票杠杆倍数</label><input type="number" id="stockLev" step="0.1" placeholder="2"></div>
-    <div><label>外汇CFD杠杆倍数</label><input type="number" id="fxLev" step="1" placeholder="30"></div>
+    <div><label>USD/JPY 决策阈值</label><input type="number" id="jpyTh" step="0.01" value="145"></div>
+    <div><label>EUR/USD 年度高点</label><input type="number" id="eurHigh" step="0.0001" value="1.1200"></div>
+    <div><label>距利率决议天数</label><input type="number" id="days" value="2"></div>
+    <div><label>DXY 美元指数</label><input type="number" id="dxy" step="0.01" value="104.20"></div>
+    <div><label>股票杠杆倍数</label><input type="number" id="stockLev" step="0.1" value="2"></div>
+    <div><label>外汇CFD杠杆倍数</label><input type="number" id="fxLev" step="1" value="30"></div>
   </div>
   <button class="btn" onclick="analyze()">⚡ AI 自动分析</button>
 </div>
@@ -89,11 +101,35 @@ th{color:#8a9bb0;font-weight:500;font-size:.75rem}
   <div id="logTable"></div>
 </div>
 
-<div class="footer">AI信号引擎 · 仅供策略参考，不构成投资建议</div>
+<div class="footer">自动行情来自免费接口 · 仅供策略参考，不构成投资建议</div>
 
 <script>
-// 计算每个策略的置信度 0-100
-function calcScore(id, value, threshold, weight) {
+// 免费汇率接口：frankfurter.app（无key，支持EUR/USD/AUD/JPY）
+// 返回基于EUR的汇率，需要换算
+async function fetchRates() {
+  try {
+    const res = await fetch('https://api.frankfurter.app/latest?from=USD&to=JPY,EUR,AUD');
+    const data = await res.json();
+    const rates = data.rates;
+    // USD->JPY, USD->EUR, USD->AUD
+    const usdjpy = rates.JPY;
+    const usdeur = rates.EUR;
+    const eurusd = 1 / usdeur;
+    const audusd = rates.AUD;
+
+    document.getElementById('usdjpy').value = usdjpy.toFixed(2);
+    document.getElementById('eurusd').value = eurusd.toFixed(4);
+    document.getElementById('audusd').value = audusd.toFixed(4);
+    document.getElementById('usdeur').value = usdeur.toFixed(4);
+    document.getElementById('liveStatus').innerHTML = `<span style="color:#4ade80">✅ 实时汇率已更新（${data.date}）</span>`;
+    document.getElementById('liveDot').style.color = '#4ade80';
+  } catch (e) {
+    document.getElementById('liveStatus').innerHTML = `<span style="color:#f87171">❌ 获取失败：${e.message}，请检查网络或手动填价</span>`;
+    document.getElementById('liveDot').style.color = '#f87171';
+  }
+}
+
+function calcScore(value, threshold, weight) {
   if (isNaN(value) || isNaN(threshold) || threshold === 0) return 0;
   const ratio = value / threshold;
   if (ratio >= 1) return Math.min(100, Math.round(60 + (ratio - 1) * 40 * weight));
@@ -103,26 +139,26 @@ function calcScore(id, value, threshold, weight) {
 
 function analyze() {
   const v = id => parseFloat(document.getElementById(id).value);
-
-  const usdeur = v('usdeur'), usdeurHigh = v('usdeurHigh');
+  const usdeur = v('usdeur'), eurHigh = v('eurHigh');
   const iron = v('iron'), ironTh = v('ironTh');
-  const audusd = v('audusd');
-  const usdjpy = v('usdjpy'), days = v('days'), dxy = v('dxy');
+  const usdjpy = v('usdjpy'), jpyTh = v('jpyTh');
+  const days = v('days'), dxy = v('dxy');
   const stockLev = v('stockLev'), fxLev = v('fxLev');
 
-  // 策略1：汇率驱动
+  // 策略1：EUR/USD 接近年度高点（用倒数usdeur反向判断）
   let score1 = 0;
-  if (!isNaN(usdeur) && !isNaN(usdeurHigh) && usdeurHigh > 0) {
-    score1 = calcScore('s1', usdeur, usdeurHigh * 0.98, 1);
+  if (!isNaN(usdeur) && !isNaN(eurHigh) && eurHigh > 0) {
+    const eurusd = 1 / usdeur;
+    score1 = calcScore(eurusd, eurHigh * 0.98, 1);
   }
 
-  // 策略2：商品三角
+  // 策略2：铁矿石
   let score2 = 0;
   if (!isNaN(iron) && !isNaN(ironTh) && ironTh > 0) {
-    score2 = calcScore('s2', iron, ironTh, 1);
+    score2 = calcScore(iron, ironTh, 1);
   }
 
-  // 策略3：央行政策
+  // 策略3：央行/日元
   let score3 = 0;
   if (!isNaN(days)) {
     if (days <= 1) score3 = 90;
@@ -130,8 +166,11 @@ function analyze() {
     else if (days <= 7) score3 = 40;
     else score3 = 15;
   }
+  if (!isNaN(usdjpy) && !isNaN(jpyTh) && usdjpy >= jpyTh) {
+    score3 = Math.min(100, score3 + 20);
+  }
 
-  // 策略4：杠杆安全
+  // 策略4：杠杆
   let score4 = 100;
   if (!isNaN(stockLev) && !isNaN(fxLev)) {
     const total = stockLev * fxLev;
@@ -146,65 +185,35 @@ function analyze() {
   document.getElementById('s3').textContent = score3 + '%';
   document.getElementById('s4').textContent = score4 + '%';
 
-  // 综合评分
   const avg = Math.round((score1 + score2 + score3) / 3);
   const box = document.getElementById('signalBox');
   let signal, cls;
-  if (score4 === 0) {
-    signal = '⛔ 杠杆超限：禁止交易，先降杠杆';
-    cls = 'stop';
-  } else if (avg >= 70) {
-    signal = '🚀 强信号：多策略共振，可执行';
-    cls = 'go';
-  } else if (avg >= 45) {
-    signal = '⚠️ 中等信号：部分条件满足，轻仓试探';
-    cls = 'wait';
-  } else {
-    signal = '🛑 弱信号：条件不足，观望';
-    cls = 'stop';
-  }
+  if (score4 === 0) { signal = '⛔ 杠杆超限：禁止交易，先降杠杆'; cls = 'stop'; }
+  else if (avg >= 70) { signal = '🚀 强信号：多策略共振，可执行'; cls = 'go'; }
+  else if (avg >= 45) { signal = '⚠️ 中等信号：部分条件满足，轻仓试探'; cls = 'wait'; }
+  else { signal = '🛑 弱信号：条件不足，观望'; cls = 'stop'; }
 
-  box.innerHTML = `<div class="signal ${cls}">
-    <span>${signal}</span>
-    <span class="score">${avg}%</span>
-  </div>`;
-
-  // 保存最新评分供日志使用
+  box.innerHTML = `<div class="signal ${cls}"><span>${signal}</span><span class="score">${avg}%</span></div>`;
   window._lastScores = {score1, score2, score3, score4, avg, signal};
 }
 
-// 日志
 let logs = JSON.parse(localStorage.getItem('aiLogs') || '[]');
-
 function renderLogs() {
   const el = document.getElementById('logTable');
-  if (logs.length === 0) {
-    el.innerHTML = '<div class="empty">暂无记录，点击上方按钮记录信号</div>';
-    return;
-  }
-  const rows = logs.slice().reverse().map(l => `
-    <tr>
-      <td>${l.time}</td>
-      <td>${l.avg}%</td>
-      <td><span class="tag ${l.avg >= 70 ? 'win' : 'loss'}">${l.avg >= 70 ? '强信号' : l.avg >= 45 ? '中等' : '弱'}</span></td>
-      <td>${l.signal}</td>
-    </tr>
-  `).join('');
-  el.innerHTML = `<table>
-    <thead><tr><th>时间</th><th>评分</th><th>级别</th><th>信号</th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table>`;
+  if (logs.length === 0) { el.innerHTML = '<div class="empty">暂无记录</div>'; return; }
+  const rows = logs.slice().reverse().map(l => `<tr><td>${l.time}</td><td>${l.avg}%</td><td><span class="tag ${l.avg>=70?'win':'loss'}">${l.avg>=70?'强':l.avg>=45?'中':'弱'}</span></td><td>${l.signal}</td></tr>`).join('');
+  el.innerHTML = `<table><thead><tr><th>时间</th><th>评分</th><th>级别</th><th>信号</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
-
 function logSignal() {
   if (!window._lastScores) return alert('请先点击“AI 自动分析”');
   const s = window._lastScores;
-  const now = new Date().toLocaleString('zh-CN', {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
-  logs.push({time: now, avg: s.avg, signal: s.signal});
-  localStorage.setItem('aiLogs', JSON.stringify(logs));
+  const now = new Date().toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  logs.push({time:now,avg:s.avg,signal:s.signal});
+  localStorage.setItem('aiLogs',JSON.stringify(logs));
   renderLogs();
 }
 
+fetchRates();
 renderLogs();
 </script>
 </body>
