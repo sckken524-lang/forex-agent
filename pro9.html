@@ -1,222 +1,63 @@
 <!DOCTYPE html>
 <html lang="zh"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>专业交易决策台 Pro9</title>
+<title>我的交易台</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#fff;font-family:Arial}
-header,.box{margin:12px}h1{font-size:24px;margin:6px 0}.sub{color:#94a3b8;font-size:13px}
-.box{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:14px;overflow:hidden}
-.title{font-weight:bold;margin-bottom:10px}
-.tabs{display:flex;gap:8px;overflow:auto;padding:0 12px}
-button{border:1px solid #334155;background:#1e293b;color:#fff;padding:10px 14px;border-radius:20px;white-space:nowrap}
-button.on{background:#2563eb;font-weight:bold}
-#tape{pointer-events:none}
-#chart{height:500px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tfbox{background:#131722;border:1px solid #2a2e39;border-radius:12px;overflow:hidden}
-.tflabel{text-align:center;font-weight:bold;font-size:18px;padding:12px 0 4px;color:#facc15}
-.tflabel span{color:#94a3b8;font-size:13px;font-weight:normal}
-.tf{height:400px}.mini{height:260px}.wide{grid-column:1/3}
-input,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #334155;background:#020617;color:#fff}
-.calc{width:100%;background:#2563eb;border:0;border-radius:10px;padding:13px;font-weight:bold;color:#fff;margin-top:8px}
-#result,#alertOut,#aiOut,#macroOut,#macroAi{line-height:1.7;margin-top:10px;white-space:pre-wrap}
-.good{color:#22c55e}.bad{color:#ef4444}.warn{color:#f59e0b}
-a{color:#60a5fa;text-decoration:none}
-iframe{width:100%;height:520px;border:0;background:#fff;border-radius:10px}
-.sig{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:8px}.sig b{color:#facc15}
-.macro{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mcard{background:#0f172a;border-radius:12px;padding:14px;text-align:center}
-.mcard .v{font-size:24px;font-weight:bold;margin:6px 0}
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#fff;font-family:Arial;padding:16px}
+h1{font-size:26px;margin:8px 0 4px}.sub{color:#94a3b8;font-size:14px;margin-bottom:18px;line-height:1.8}
+a.card{display:block;background:#111827;border:1px solid #1f2937;border-radius:18px;padding:20px;margin-bottom:14px;color:#fff;text-decoration:none}
+a.card:active{background:#1e293b}
+.t{font-size:20px;font-weight:bold}.d{color:#94a3b8;font-size:14px;margin-top:6px;line-height:1.6}
+.main{border-color:#2563eb!important;background:#172554!important}
+.tag{display:inline-block;background:#2563eb;border-radius:10px;padding:2px 10px;font-size:12px;margin-left:8px}
+#session{background:#111827;border-radius:14px;padding:14px;margin-bottom:18px;line-height:1.7}
+a{color:#60a5fa}
 </style></head><body>
-<header><h1>🧠 专业交易决策台 Pro9</h1>
-<div class="sub"><a href="home.html">导航页</a> ｜ <a href="live.html">实盘</a> ｜ <a href="pro8.html">Pro8</a></div>
-<div id="session"></div></header>
+<h1>📈 我的交易台</h1>
+<div class="sub">黄金 · 外汇 · 美股 · 马股 · BTC</div>
+<div id="session"></div>
 <div id="tape"></div>
-<div class="tabs" id="tabs"></div>
-<div class="box"><div class="title" id="ct">🥇 黄金 XAUUSD</div><div id="chart"></div></div>
-<div class="box"><div class="title">多周期共振（7个周期）</div>
-<div class="grid" id="tfgrid"></div>
-<p class="sub">M1-M15 看入场，M30-H1 看短线方向，H4-D1 看大趋势。</p></div>
-<div class="box"><div class="title">🌐 美元指数与美债10年期 · AI宏观分析</div>
-<div class="grid"><div class="mini" id="dxy"></div><div class="mini" id="us10y"></div></div>
-<div class="macro" style="margin-top:12px">
-<div class="mcard">美元指数 DXY<div class="v" id="dxyV">加载中</div><div id="dxyC"></div></div>
-<div class="mcard">美债10年期收益率<div class="v" id="tnxV">加载中</div><div id="tnxC"></div></div></div>
-<div id="macroOut">正在抓取数据…</div>
-<div id="manual" style="display:none">
-<p class="warn">自动抓取失败，照上图手动填：</p>
-<input id="mDxy" type="number" step="any" placeholder="DXY 现值，如 105.691">
-<input id="mDxyChg" type="number" step="any" placeholder="DXY 今日涨跌 %，如 -0.01">
-<input id="mTnx" type="number" step="any" placeholder="美债10年期收益率 %，如 5.03">
-<input id="mTnxChg" type="number" step="any" placeholder="收益率今日涨跌 %，跌填负数">
-<button class="calc" onclick="useManual()">用手动数据</button></div>
-<button class="calc" onclick="macroAI()">🤖 让 AI 分析对黄金/外汇的影响</button>
-<div id="macroAi"></div></div>
-<div class="box"><div class="title">🔴 中文财经日历</div>
-<iframe src="https://sslecal2.investing.com?columns=exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous&features=datepicker,timezone&countries=25,32,6,37,72,22,17,39,14,10,35,43,56,36,110,11,26,12,4,5&calType=week&timeZone=28&lang=6"></iframe>
-<p class="warn">红色三颗星数据公布前30分钟禁止开新仓。</p></div>
-<div class="box"><div class="title">🤖 AI 开仓检查</div>
-<input id="key" placeholder="粘贴 Gemini API Key（只存本机）">
-<select id="dir"><option>做多</option><option>做空</option></select>
-<input id="entry" type="number" step="any" placeholder="入场价">
-<input id="sl" type="number" step="any" placeholder="止损价">
-<input id="tp" type="number" step="any" placeholder="止盈价">
-<input id="newsMin" type="number" placeholder="距离下一个红色数据多少分钟？没有填 999">
-<div class="title" style="margin-top:14px">点选7个周期信号</div>
-<div id="sigbox"></div>
-<button class="calc" onclick="aiCheck()">让 AI 逐项检查</button>
-<div id="aiOut"></div></div>
-<div class="box"><div class="title">🧮 仓位计算器</div>
-<input id="balance" type="number" placeholder="账户资金 USD，如 500">
-<input id="riskPct" type="number" step="0.1" placeholder="单笔风险 %，如 1">
-<button class="calc" onclick="calc()">用上面的入场/止损算手数</button>
-<div id="result"></div><p class="sub">黄金1手每波动1美元约盈亏100美元，最小通常0.01手。</p></div>
-<div class="box"><div class="title">🔔 黄金价格提醒</div>
-<input id="alertPrice" type="number" step="any" placeholder="提醒价，如 3650">
-<button class="calc" onclick="setAlert()">开启监控</button><div id="alertOut"></div></div>
-<script src="https://s3.tradingview.com/tv.js"></script>
+
+<a class="card main" href="pro9.html">
+<div class="t">🧠 专业决策台 Pro9 <span class="tag">主力</span></div>
+<div class="d">7周期共振 M1-D1 · AI开仓检查 · AI宏观分析 · 中文财经日历 · 仓位计算 · 价格提醒</div></a>
+
+<a class="card" href="live.html">
+<div class="t">📊 实盘监控</div>
+<div class="d">黄金外汇实时K线 · 技术信号 · 外汇热力图</div></a>
+
+<a class="card" href="market-screener.html">
+<div class="t">🔍 市场筛选器</div>
+<div class="d">马股 / 美股 / Crypto 快速扫描</div></a>
+
+<a class="card" href="index.html">
+<div class="t">🤖 外汇 AI 代理人</div>
+<div class="d">交易想法复核 · R:R 检查 · 冷静分析</div></a>
+
+<div class="sub">旧版本存档：
+<a href="home.html">旧导航</a> ·
+<a href="pro.html">Pro1</a> · <a href="pro2.html">Pro2</a> ·
+<a href="pro3.html">Pro3</a> · <a href="pro4.html">Pro4</a> ·
+<a href="pro5.html">Pro5</a> · <a href="pro6.html">Pro6</a> ·
+<a href="pro7.html">Pro7</a> · <a href="pro8.html">Pro8</a></div>
+
 <script>
-const S=[["🥇 黄金","OANDA:XAUUSD"],["💵 EURUSD","OANDA:EURUSD"],["💷 GBPUSD","OANDA:GBPUSD"],
-["💴 USDJPY","OANDA:USDJPY"],["🇦🇺 AUDUSD","OANDA:AUDUSD"],["₿ BTC","BINANCE:BTCUSDT"],
-["🛢 原油","TVC:USOIL"],["🇺🇸 纳指","NASDAQ:NDX"],["🇲🇾 KLCI","FTSEMYX:FBMKLCI"]];
-const TF=[["M1","1分钟","1m"],["M5","5分钟","5m"],["M15","15分钟","15m"],
-["M30","30分钟","30m"],["H1","1小时","1h"],["H4","4小时","4h"],["D1","日线","1D"]];
-let cur=S[0],macro=null;
-tabs.innerHTML=S.map((s,i)=>`<button class="${i?'':'on'}" data-i="${i}">${s[0]}</button>`).join("");
-tfgrid.innerHTML=TF.map((t,i)=>
-`<div class="tfbox ${i==6?'wide':''}"><div class="tflabel">${t[0]} <span>${t[1]}</span></div><div class="tf" id="tf${i}"></div></div>`).join("");
-sigbox.innerHTML=TF.map((t,i)=>
-`<div class="sig"><b>${t[0]}</b><select id="sig${i}">
-<option>强烈买入</option><option selected>买入</option><option>中立</option>
-<option>卖出</option><option>强烈卖出</option></select></div>`).join("");
-key.value=localStorage.getItem("gemini_key")||"";
-tabs.onclick=e=>{if(e.target.dataset.i==undefined)return;cur=S[e.target.dataset.i];
-document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b==e.target));load()};
-function widget(id,src,cfg){let el=document.getElementById(id);el.innerHTML="";
-let d=document.createElement("div");d.className="tradingview-widget-container";d.style.height="100%";
-d.innerHTML='<div class="tradingview-widget-container__widget" style="height:100%"></div>';
-let s=document.createElement("script");s.src=src;s.async=true;s.innerHTML=JSON.stringify(cfg);
-d.appendChild(s);el.appendChild(d)}
-function load(){ct.textContent=cur[0]+"  "+cur[1];
-new TradingView.widget({autosize:true,symbol:cur[1],interval:"15",timezone:"Asia/Kuala_Lumpur",
-theme:"dark",style:"1",locale:"zh_CN",allow_symbol_change:true,container_id:"chart",
-studies:["STD;RSI","STD;MACD","STD;EMA"]});
-TF.forEach((t,i)=>widget("tf"+i,
-"https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js",
-{interval:t[2],width:"100%",height:400,symbol:cur[1],showIntervalTabs:false,
-displayMode:"single",locale:"zh_CN",colorTheme:"dark",isTransparent:false}));}
-widget("tape","https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js",
-{symbols:S.map(s=>({proName:s[1],title:s[0]})),showSymbolLogo:true,colorTheme:"dark",
-isTransparent:true,displayMode:"adaptive",locale:"zh_CN"});
-widget("dxy","https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js",
-{symbol:"CAPITALCOM:DXY",width:"100%",height:"100%",locale:"zh_CN",dateRange:"1D",colorTheme:"dark",isTransparent:false});
-new TradingView.widget({autosize:true,symbol:"OANDA:USB10YUSD",interval:"60",
-timezone:"Asia/Kuala_Lumpur",theme:"dark",style:"2",locale:"zh_CN",
-hide_top_toolbar:true,container_id:"us10y"});
 function sess(){let h=new Date().getHours();
 let s=h>=20||h<1?"🔥 纽约时段：波动最大":h>=15?"🇬🇧 伦敦时段：趋势容易出来":
 h>=8?"🌏 亚洲时段：黄金易假突破，减小仓位":"😴 市场清淡：点差大，少做";
-document.getElementById("session").innerHTML=
-`<p>马来西亚时间 ${new Date().toLocaleTimeString()}<br><b>${s}</b></p>`}
+let wk=[0,6].includes(new Date().getDay())?"<br>⚠️ 周末休市，黄金外汇价格不动，BTC除外":"";
+session.innerHTML=`马来西亚时间 ${new Date().toLocaleString()}<br><b>${s}</b>${wk}`}
 sess();setInterval(sess,30000);
-function proxies(target){return[target,
-"https://api.allorigins.win/raw?url="+encodeURIComponent(target),
-"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(target),
-"https://corsproxy.io/?url="+encodeURIComponent(target)]}
-async function fetchYahoo(sym){
-const target="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(sym)+"?range=1mo&interval=1d";
-for(let u of proxies(target)){try{
-let j=await(await fetch(u)).json();
-let r=j.chart.result[0],closes=r.indicators.quote[0].close.filter(x=>x!=null);
-if(closes.length>6)return{date:new Date(r.timestamp[r.timestamp.length-1]*1000).toLocaleDateString(),closes};
-}catch(e){}}
-throw new Error("yahoo failed")}
-async function fetchFred(id){
-const target="https://fred.stlouisfed.org/graph/fredgraph.csv?id="+id;
-for(let u of proxies(target)){try{
-let txt=await(await fetch(u)).text();
-let rows=txt.trim().split("\n").slice(1).map(l=>l.split(",")).filter(p=>p[1]&&p[1]!="."); 
-if(rows.length>6)return{date:rows[rows.length-1][0],closes:rows.slice(-30).map(p=>+p[1])};
-}catch(e){}}
-throw new Error("fred failed")}
-function stat(o){let c=o.closes,n=c.length;
-return{date:o.date,close:c[n-1],d1:(c[n-1]/c[n-2]-1)*100,d5:(c[n-1]/c[n-6]-1)*100}}
-function arrow(v){return v>0.05?'<span class="bad">▲ 上涨</span>':
-v<-0.05?'<span class="good">▼ 下跌</span>':'<span class="warn">— 横盘</span>'}
-function showMacro(){
-let d=macro.d,t=macro.t;
-dxyV.textContent=d.close.toFixed(3);
-dxyC.innerHTML=`1日 ${d.d1.toFixed(2)}% ${arrow(d.d1)}<br>5日 ${d.d5.toFixed(2)}%`;
-tnxV.textContent=t.close.toFixed(3)+"%";
-tnxC.innerHTML=`1日 ${t.d1.toFixed(2)}% ${arrow(t.d1)}<br>5日 ${t.d5.toFixed(2)}%`;
-let score=(d.d1>0.05?-1:d.d1<-0.05?1:0)+(t.d1>0.05?-1:t.d1<-0.05?1:0);
-let verdict=score==-2?"🔴 双逆风：美元和收益率同涨，黄金承压":
-score==2?"🟢 双顺风：美元和收益率同跌，黄金受益":
-score==0?"🟡 中性：方向不一致或横盘":
-score<0?"🟠 偏逆风：宏观对黄金略不利":"🟢 偏顺风：宏观对黄金略有利";
-macroOut.innerHTML=`<b>${verdict}</b>\n数据日期 ${d.date}`;
-manual.style.display="none"}
-async function loadMacro(){
-try{
-let d,t;
-try{d=stat(await fetchYahoo("DX-Y.NYB"))}catch(e){d=stat(await fetchFred("DTWEXBGS"))}
-try{t=stat(await fetchYahoo("^TNX"))}catch(e){t=stat(await fetchFred("DGS10"))}
-macro={d,t};showMacro();
-}catch(e){
-dxyV.textContent="-";tnxV.textContent="-";
-macroOut.innerHTML='自动抓取失败 <button onclick="loadMacro()">重试</button>';
-manual.style.display="block"}}
-loadMacro();
-function useManual(){
-if(!+mDxy.value||!+mTnx.value)return macroOut.textContent="先填 DXY 和收益率现值";
-macro={d:{close:+mDxy.value,d1:+mDxyChg.value||0,d5:+mDxyChg.value||0,date:"手动输入"},
-t:{close:+mTnx.value,d1:+mTnxChg.value||0,d5:+mTnxChg.value||0,date:"手动输入"}};
-showMacro()}
-async function callGemini(prompt){
-let k=key.value.trim();localStorage.setItem("gemini_key",k);
-if(!k)throw new Error("先在下方 AI 开仓检查里填 Gemini API Key");
-let res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${k}`,
-{method:"POST",headers:{"Content-Type":"application/json"},
-body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2}})});
-let d=await res.json();
-return d.candidates?.[0]?.content?.parts?.[0]?.text||("出错："+(d.error?.message||"未知"))}
-async function macroAI(){
-if(!macro)return macroAi.textContent="等数据加载完，或手动填数据";
-macroAi.textContent="AI 分析中…";
-try{macroAi.textContent=await callGemini(
-`你是宏观分析员，只根据给定数据判断，不编造新闻，不给具体买卖点。
-美元指数 DXY ${macro.d.close.toFixed(3)}，1日 ${macro.d.d1.toFixed(2)}%，5日 ${macro.d.d5.toFixed(2)}%。
-美债10年期收益率 ${macro.t.close.toFixed(3)}%，1日 ${macro.t.d1.toFixed(2)}%，5日 ${macro.t.d5.toFixed(2)}%。
-关注品种：${cur[0]}。中文输出四行：
-1 宏观环境顺风/逆风/中性及理由 2 对黄金影响
-3 对 EURUSD、USDJPY 影响 4 操作提醒：顺势、逆势还是观望`)}
-catch(e){macroAi.textContent=e.message}}
-async function aiCheck(){
-let e=+entry.value,s=+sl.value,t=+tp.value;
-if(!e||!s||!t)return aiOut.textContent="入场、止损、止盈要填完";
-let rr=Math.abs(t-e)/Math.abs(e-s);
-let sigs=TF.map((x,i)=>x[0]+"="+document.getElementById("sig"+i).value).join("，");
-let mac=macro?`DXY 1日${macro.d.d1.toFixed(2)}%，美债1日${macro.t.d1.toFixed(2)}%`:"宏观未加载";
-aiOut.textContent="AI 检查中…";
-try{aiOut.textContent=await callGemini(
-`你是严谨风控检查员，只按规则判定，不预测行情。
-品种 ${cur[0]}，方向 ${dir.value}，入场 ${e}，止损 ${s}，止盈 ${t}，R:R=${rr.toFixed(2)}。
-7周期：${sigs}。宏观：${mac}。距红色数据 ${newsMin.value||"未填"} 分钟。
-每项一行 ✅/❌：1 H4/D1一致 2 M15/M30一致 3 是否共振
-4 R:R>=1.5 5 止损方向正确 6 红色数据30分钟内 7 宏观顺逆风
-结论三选一：【可以按计划执行】【放弃交易】【等确认】，一句话最大风险。`)}
-catch(e){aiOut.textContent=e.message}}
-function calc(){let b=+balance.value,r=+riskPct.value,e=+entry.value,s=+sl.value;
-if(!b||!r||!e||!s)return result.innerHTML='<span class="bad">资金、风险%、入场、止损要填完</span>';
-let riskMoney=b*r/100,dist=Math.abs(e-s),lot=riskMoney/(dist*100);
-result.innerHTML=`单笔最多亏 <b>$${riskMoney.toFixed(2)}</b>，止损距离 ${dist.toFixed(2)}，黄金参考 <b>${lot.toFixed(3)} 手</b>`+
-(lot<0.01?'<br><span class="bad">⚠️ 低于最小0.01手，这单不适合做</span>':"")}
-let timer;
-async function setAlert(){let target=+alertPrice.value;if(!target)return;
-clearInterval(timer);alertOut.textContent="监控中，页面保持打开…";
-timer=setInterval(async()=>{try{let d=await(await fetch("https://api.gold-api.com/price/XAU")).json();
-alertOut.innerHTML=`当前黄金约 $${d.price}，目标 $${target}`;
-if(Math.abs(d.price-target)<=1){alertOut.innerHTML='<b class="warn">🔔 黄金已到提醒价！</b>';
-navigator.vibrate&&navigator.vibrate([300,100,300]);clearInterval(timer)}}catch(e){
-alertOut.textContent="价格接口暂时连不上"}},10000)}
-load();
+let d=document.createElement("div");d.className="tradingview-widget-container";
+d.innerHTML='<div class="tradingview-widget-container__widget"></div>';
+let sc=document.createElement("script");
+sc.src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js";
+sc.async=true;
+sc.innerHTML=JSON.stringify({symbols:[
+{proName:"OANDA:XAUUSD",title:"🥇 黄金"},{proName:"OANDA:EURUSD",title:"EURUSD"},
+{proName:"OANDA:GBPUSD",title:"GBPUSD"},{proName:"OANDA:USDJPY",title:"USDJPY"},
+{proName:"BINANCE:BTCUSDT",title:"BTC"},{proName:"TVC:USOIL",title:"原油"},
+{proName:"NASDAQ:NDX",title:"纳指"},{proName:"FTSEMYX:FBMKLCI",title:"KLCI"}],
+showSymbolLogo:true,colorTheme:"dark",isTransparent:true,displayMode:"adaptive",locale:"zh_CN"});
+d.appendChild(sc);tape.appendChild(d);
 </script></body></html>
